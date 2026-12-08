@@ -1,0 +1,502 @@
+(lib_symbols
+	(symbol "Analog_ADC:ADS1118IDGS"
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "U"
+			(at 1.27 13.97 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Value" "ADS1118IDGS"
+			(at 1.27 11.43 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at -1.27 -1.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/ads1118.pdf"
+			(at -22.86 10.16 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Description" "Ultrasmall, Low-Power, SPI-Compatible, 16-Bit Analog-to-Digital Converter with Internal Reference and Temperature Sensor, VSSOP-10"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "ki_keywords" "16 bit 4 channel SPI ADC"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "ki_fp_filters" "TSSOP*3x3mm*P0.5mm*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(symbol "ADS1118IDGS_0_1"
+			(rectangle
+				(start 7.62 10.16)
+				(end -7.62 -10.16)
+				(stroke (width 0.254) (type default))
+				(fill (type background))
+			)
+		)
+		(symbol "ADS1118IDGS_1_1"
+			(pin input line
+				(at 10.16 5.08 180)
+				(length 2.54)
+				(name "SCLK"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "1"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 -2.54 180)
+				(length 2.54)
+				(name "~{CS}"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "2"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "3"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 5.08 0)
+				(length 2.54)
+				(name "AIN0"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "4"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "AIN1"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "5"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 2.54)
+				(name "AIN2"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "6"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -5.08 0)
+				(length 2.54)
+				(name "AIN3"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "7"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "8"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "DOUT/~{DRDY}"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "9"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 2.54 180)
+				(length 2.54)
+				(name "DIN"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "10"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "Device:R"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "R"
+			(at 2.032 0 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Value" "R"
+			(at 0 0 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Footprint" ""
+			(at -1.778 0 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Description" "Resistor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "ki_keywords" "R res resistor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "ki_fp_filters" "R_*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(symbol "R_0_1"
+			(rectangle
+				(start -1.016 -2.54)
+				(end 1.016 2.54)
+				(stroke (width 0.254) (type default))
+				(fill (type none))
+			)
+		)
+		(symbol "R_1_1"
+			(pin passive line
+				(at 0 3.81 270)
+				(length 1.27)
+				(name ""
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "1"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 1.27)
+				(name ""
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "2"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+)
+(symbol
+	(lib_id "Device:R")
+	(at 519.43 394.97 90)
+	(unit 1)
+	(body_style 1)
+	(exclude_from_sim no)
+	(in_bom yes)
+	(on_board yes)
+	(in_pos_files yes)
+	(dnp no)
+	(fields_autoplaced yes)
+	(uuid "255ab10f-d015-478d-b8e7-39a459099b4e")
+	(property "Reference" "R10"
+		(at 519.43 388.62 90)
+		(show_name no)
+		(do_not_autoplace no)
+		(effects
+			(font (size 1.27 1.27))
+		)
+	)
+	(property "Value" "33"
+		(at 519.43 391.16 90)
+		(show_name no)
+		(do_not_autoplace no)
+		(effects
+			(font (size 1.27 1.27))
+		)
+	)
+	(property "Footprint" ""
+		(at 519.43 396.748 90)
+		(hide yes)
+		(show_name no)
+		(do_not_autoplace no)
+		(effects
+			(font (size 1.27 1.27))
+		)
+	)
+	(property "Datasheet" ""
+		(at 519.43 394.97 0)
+		(hide yes)
+		(show_name no)
+		(do_not_autoplace no)
+		(effects
+			(font (size 1.27 1.27))
+		)
+	)
+	(property "Description" "Resistor"
+		(at 519.43 394.97 0)
+		(hide yes)
+		(show_name no)
+		(do_not_autoplace no)
+		(effects
+			(font (size 1.27 1.27))
+		)
+	)
+	(pin "2"
+		(uuid "48b18a8c-0684-4eda-bc25-9f0c3f2cbce6")
+	)
+	(pin "1"
+		(uuid "e475d46d-8213-47a5-9738-89c538a7c333")
+	)
+	(instances
+		(project "sdr-repeater"
+			(path ""
+				(reference "R10")
+				(unit 1)
+			)
+		)
+	)
+)
+(symbol
+	(lib_id "Analog_ADC:ADS1118IDGS")
+	(at 605.79 406.4 0)
+	(unit 1)
+	(body_style 1)
+	(exclude_from_sim no)
+	(in_bom yes)
+	(on_board yes)
+	(in_pos_files yes)
+	(dnp no)
+	(fields_autoplaced yes)
+	(uuid "63cf106e-aaeb-42b1-9749-d44a48e4084a")
+	(property "Reference" "U8"
+		(at 607.9333 391.16 0)
+		(show_name no)
+		(do_not_autoplace no)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left)
+		)
+	)
+	(property "Value" "ADS1118IDGS"
+		(at 607.9333 393.7 0)
+		(show_name no)
+		(do_not_autoplace no)
+		(effects
+			(font (size 1.27 1.27))
+			(justify left)
+		)
+	)
+	(property "Footprint" ""
+		(at 604.52 407.67 0)
+		(hide yes)
+		(show_name no)
+		(do_not_autoplace no)
+		(effects
+			(font (size 1.27 1.27))
+		)
+	)
+	(property "Datasheet" "http://www.ti.com/lit/ds/symlink/ads1118.pdf"
+		(at 582.93 396.24 0)
+		(hide yes)
+		(show_name no)
+		(do_not_autoplace no)
+		(effects
+			(font (size 1.27 1.27))
+		)
+	)
+	(property "Description" "Ultrasmall, Low-Power, SPI-Compatible, 16-Bit Analog-to-Digital Converter with Internal Reference and Temperature Sensor, VSSOP-10"
+		(at 605.79 406.4 0)
+		(hide yes)
+		(show_name no)
+		(do_not_autoplace no)
+		(effects
+			(font (size 1.27 1.27))
+		)
+	)
+	(pin "8"
+		(uuid "2d932b0d-5f8b-4acd-bafb-0e874b876149")
+	)
+	(pin "7"
+		(uuid "3c51ad0a-f328-40f4-acc5-41136c25269f")
+	)
+	(pin "9"
+		(uuid "61d3d650-baec-49d8-ae74-6add661648eb")
+	)
+	(pin "6"
+		(uuid "b0434405-4e9e-4bbc-b564-e64eb1d3ecfe")
+	)
+	(pin "2"
+		(uuid "2d2054eb-2a75-4609-b54d-054893460104")
+	)
+	(pin "1"
+		(uuid "532e692f-e884-4963-8a7a-869ca7de15c9")
+	)
+	(pin "5"
+		(uuid "e3eed511-dda2-43b5-93fd-5330569b4d29")
+	)
+	(pin "4"
+		(uuid "5f886a5f-9c31-45a8-aaef-277450e2be0c")
+	)
+	(pin "3"
+		(uuid "23439617-c025-4b60-bfc7-c540888b50bf")
+	)
+	(pin "10"
+		(uuid "103670b7-aa9e-41bc-9c3d-55ff3d9c4f05")
+	)
+	(instances
+		(project "sdr-repeater"
+			(path ""
+				(reference "U8")
+				(unit 1)
+			)
+		)
+	)
+)

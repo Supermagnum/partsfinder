@@ -1,0 +1,54 @@
+{
+  "Products": [
+    {
+      "ManufacturerProductNumber": "GRM1555C1H100JA01D",
+      "DigiKeyPartNumber": "490-3261-1-ND",
+      "Manufacturer": {"Name": "Murata Electronics"},
+      "ProductDescription": "CAP CER 10PF 50V C0G/NP0 0402",
+      "QuantityAvailable": 120000,
+      "UnitPrice": 0.01,
+      "ProductUrl": "https://www.digikey.com/example/grm",
+      "DatasheetUrl": "https://www.digikey.com/example/grm.pdf",
+      "Parameters": [
+        {"Parameter": "Capacitance", "Value": "10 pF"},
+        {"Parameter": "Voltage - Rated", "Value": "50V"},
+        {"Parameter": "Temperature Coefficient", "Value": "C0G, NP0"},
+        {"Parameter": "Package / Case", "Value": "0402 (1005 Metric)"},
+        {"Parameter": "Applications", "Value": "General Purpose"},
+        {"Parameter": "Capacitor Type", "Value": "Ceramic"}
+      ]
+    },
+    {
+      "ManufacturerProductNumber": "ATC100A100JW150XT",
+      "DigiKeyPartNumber": "ATC-RF-ND",
+      "Manufacturer": {"Name": "American Technical Ceramics"},
+      "ProductDescription": "CAP CER 10PF 150V C0G/NP0 0402 RF",
+      "QuantityAvailable": 850,
+      "UnitPrice": 1.25,
+      "ProductUrl": "https://www.digikey.com/example/atc",
+      "Parameters": [
+        {"Parameter": "Capacitance", "Value": "10pF"},
+        {"Parameter": "Voltage - Rated", "Value": "150V"},
+        {"Parameter": "Temperature Coefficient", "Value": "C0G, NP0"},
+        {"Parameter": "Package / Case", "Value": "0402"},
+        {"Parameter": "Applications", "Value": "RF, Microwave"},
+        {"Parameter": "Capacitor Type", "Value": "Ceramic"}
+      ]
+    },
+    {
+      "ManufacturerProductNumber": "CL05A104KA5NNNC",
+      "DigiKeyPartNumber": "1276-1000-1-ND",
+      "Manufacturer": {"Name": "Samsung Electro-Mechanics"},
+      "ProductDescription": "CAP CER 0.1UF 25V X5R 0402",
+      "QuantityAvailable": 50000,
+      "UnitPrice": 0.02,
+      "Parameters": [
+        {"Parameter": "Capacitance", "Value": "0.1 µF"},
+        {"Parameter": "Voltage - Rated", "Value": "25V"},
+        {"Parameter": "Temperature Coefficient", "Value": "X5R"},
+        {"Parameter": "Package / Case", "Value": "0402"},
+        {"Parameter": "Capacitor Type", "Value": "Ceramic"}
+      ]
+    }
+  ]
+}

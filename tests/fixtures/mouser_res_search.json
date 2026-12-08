@@ -1,0 +1,32 @@
+{
+  "SearchResults": {
+    "Parts": [
+      {
+        "ManufacturerPartNumber": "RC0402FR-0710KL",
+        "MouserPartNumber": "603-RC0402FR-0710KL",
+        "Manufacturer": "YAGEO",
+        "Description": "Thick Film Resistors - SMD 10 kOhms 62.5mW 0402 1%",
+        "AvailabilityInStock": "150000",
+        "DataSheetUrl": "https://www.mouser.com/example/rc0402.pdf",
+        "PriceBreaks": [{"Quantity": 1, "Price": "$0.10"}]
+      },
+      {
+        "ManufacturerPartNumber": "TNPW040210K0BEED",
+        "MouserPartNumber": "71-TNPW040210K0BEED",
+        "Manufacturer": "Vishay",
+        "Description": "Thin Film Resistors - SMD 10 kOhms 63mW 0402 0.1%",
+        "AvailabilityInStock": "12000",
+        "DataSheetUrl": "https://www.mouser.com/example/tnpw.pdf",
+        "PriceBreaks": [{"Quantity": 1, "Price": "$0.35"}]
+      },
+      {
+        "ManufacturerPartNumber": "CRCW060310K0FKEA",
+        "MouserPartNumber": "71-CRCW060310K0FKEA",
+        "Manufacturer": "Vishay",
+        "Description": "Thick Film Resistors - SMD 10 kOhms 100mW 0603 1%",
+        "AvailabilityInStock": "80000",
+        "PriceBreaks": [{"Quantity": 1, "Price": "$0.08"}]
+      }
+    ]
+  }
+}
