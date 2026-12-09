@@ -16,6 +16,12 @@ from partsfinder.clipboard import (
     read_clipboard_text,
     select_passive_symbol,
 )
+from partsfinder.config import (
+    ApiConfig,
+    load_config,
+    preferred_config_path,
+    save_config,
+)
 from partsfinder.footprints import find_smd_footprint
 from partsfinder.fp_lib_table import (
     find_project_dir,
@@ -75,8 +81,14 @@ class PartsFinderDialog(tk.Tk):
         ttk.Button(top, text="Reload clipboard", command=self.reload_clipboard).pack(
             side=tk.LEFT
         )
+        ttk.Button(top, text="API keys…", command=self.open_api_settings).pack(
+            side=tk.LEFT, padx=(8, 0)
+        )
         self.sym_label = ttk.Label(top, text="No symbol loaded")
         self.sym_label.pack(side=tk.LEFT, padx=12)
+        self._api_status = ttk.Label(top, text="")
+        self._api_status.pack(side=tk.RIGHT)
+        self._refresh_api_status()
 
         form = ttk.LabelFrame(self, text="Search", padding=8)
         form.pack(fill=tk.X, padx=8, pady=4)
@@ -219,6 +231,98 @@ class PartsFinderDialog(tk.Tk):
 
         self.cap_frame.pack_forget()
         self.res_frame.pack_forget()
+
+    def _refresh_api_status(self) -> None:
+        cfg = getattr(self.searcher, "config", None) or load_config()
+        parts: list[str] = ["jlcsearch"]
+        if cfg.digikey_enabled:
+            parts.append("DigiKey")
+        if cfg.mouser_enabled:
+            parts.append("Mouser")
+        self._api_status.configure(text="Sources: " + ", ".join(parts))
+
+    def open_api_settings(self) -> None:
+        """Modal dialog to edit DigiKey / Mouser keys (saved outside the repo)."""
+        cfg = getattr(self.searcher, "config", None) or load_config()
+        win = tk.Toplevel(self)
+        win.title("Partsfinder API keys")
+        win.transient(self)
+        win.grab_set()
+        body = ttk.Frame(win, padding=12)
+        body.pack(fill=tk.BOTH, expand=True)
+
+        ttk.Label(
+            body,
+            text=(
+                "Keys are stored in "
+                f"{preferred_config_path()} "
+                "(outside the repo). jlcsearch needs no key."
+            ),
+            wraplength=420,
+        ).pack(anchor=tk.W, pady=(0, 8))
+
+        digikey_id = tk.StringVar(value=cfg.digikey_client_id or "")
+        digikey_secret = tk.StringVar(value=cfg.digikey_client_secret or "")
+        digikey_sandbox = tk.BooleanVar(value=cfg.digikey_sandbox)
+        mouser_key = tk.StringVar(value=cfg.mouser_api_key or "")
+
+        grid = ttk.Frame(body)
+        grid.pack(fill=tk.X)
+        ttk.Label(grid, text="DigiKey client ID").grid(row=0, column=0, sticky=tk.W, pady=2)
+        ttk.Entry(grid, textvariable=digikey_id, width=48).grid(
+            row=0, column=1, sticky=tk.EW, padx=6, pady=2
+        )
+        ttk.Label(grid, text="DigiKey client secret").grid(
+            row=1, column=0, sticky=tk.W, pady=2
+        )
+        ttk.Entry(grid, textvariable=digikey_secret, width=48, show="*").grid(
+            row=1, column=1, sticky=tk.EW, padx=6, pady=2
+        )
+        ttk.Checkbutton(
+            grid, text="DigiKey sandbox API", variable=digikey_sandbox
+        ).grid(row=2, column=1, sticky=tk.W, pady=2)
+        ttk.Label(grid, text="Mouser API key").grid(row=3, column=0, sticky=tk.W, pady=2)
+        ttk.Entry(grid, textvariable=mouser_key, width=48, show="*").grid(
+            row=3, column=1, sticky=tk.EW, padx=6, pady=2
+        )
+        grid.columnconfigure(1, weight=1)
+
+        btns = ttk.Frame(body)
+        btns.pack(fill=tk.X, pady=(12, 0))
+
+        def on_save() -> None:
+            updated = ApiConfig(
+                digikey_client_id=digikey_id.get().strip() or None,
+                digikey_client_secret=digikey_secret.get().strip() or None,
+                digikey_sandbox=bool(digikey_sandbox.get()),
+                mouser_api_key=mouser_key.get().strip() or None,
+                cache_dir=cfg.cache_dir,
+            )
+            path = save_config(updated)
+            self.searcher = PartSearch(config=updated)
+            self._refresh_api_status()
+            self._status.set(f"API keys saved to {path}")
+            win.destroy()
+
+        def on_clear() -> None:
+            if not messagebox.askyesno(
+                "Clear API keys",
+                "Remove DigiKey and Mouser keys from the config file?",
+                parent=win,
+            ):
+                return
+            updated = ApiConfig(cache_dir=cfg.cache_dir)
+            path = save_config(updated)
+            self.searcher = PartSearch(config=updated)
+            self._refresh_api_status()
+            self._status.set(f"API keys cleared in {path}")
+            win.destroy()
+
+        ttk.Button(btns, text="Save", command=on_save).pack(side=tk.RIGHT)
+        ttk.Button(btns, text="Cancel", command=win.destroy).pack(side=tk.RIGHT, padx=6)
+        ttk.Button(btns, text="Clear keys", command=on_clear).pack(side=tk.LEFT)
+
+        win.wait_window()
 
     def reload_clipboard(self) -> None:
         try:

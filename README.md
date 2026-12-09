@@ -110,12 +110,9 @@ python -m partsfinder --project-dir /path/to/your/project \
 
 jlcsearch needs **no key**. DigiKey and Mouser are optional; if keys are missing, those sources are skipped.
 
-Create either:
+In the Partsfinder window, click **API keys…** to set DigiKey client ID/secret and Mouser API key. Values are written to `~/.config/partsfinder/config.json` (mode `0600` when possible). Never commit keys into this repo.
 
-- `~/.config/partsfinder/config.json`, or
-- `~/.partsfinder.json`
-
-Example:
+You can also create the file by hand (`~/.config/partsfinder/config.json` or `~/.partsfinder.json`):
 
 ```json
 {
@@ -127,7 +124,7 @@ Example:
 }
 ```
 
-Nested form is also accepted (`digikey.client_id`, `mouser.api_key`). Never commit keys into this repo.
+Nested form is also accepted (`digikey.client_id`, `mouser.api_key`).
 
 - DigiKey: Product Information API v4, OAuth client-credentials
 - Mouser: Search API (keep under ~30 requests/minute; the client throttles)
