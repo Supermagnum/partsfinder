@@ -1,12 +1,12 @@
 # Partsfinder
 
-KiCad 10 **IPC plugin** for choosing **capacitors** and **resistors**. Select a schematic symbol, search free part APIs, accept a row, and the tool writes Footprint / MPN / Manufacturer / distributor PN into the `.kicad_sch` file (clipboard + on-disk edit; no live schematic IPC on KiCad 10).
+**Schematic editor** IPC plugin for choosing **capacitors** and **resistors**. Select a symbol, search free part APIs, accept a row, and the tool writes Footprint / MPN / Manufacturer / distributor PN into the `.kicad_sch` file (clipboard + on-disk edit).
 
-On KiCad 10 the toolbar action lives in the **PCB editor** (schematic-scoped IPC arrives in KiCad 11). Selection still happens in the schematic via Ctrl+C.
+`plugin.json` scope is **`schematic`** (not PCB). The schematic toolbar action requires **KiCad 11+**. On KiCad 10, use the CLI (`python -m partsfinder`) — KiCad 10 only loads IPC actions in the PCB editor.
 
 ## Requirements
 
-- Linux Mint (or similar), **KiCad 10**
+- Linux Mint (or similar), **KiCad 11+** for the schematic toolbar plugin (KiCad 10: CLI only)
 - Python **3.11+** (used by KiCad’s managed plugin venv and by optional CLI install)
 - System packages (APT):
 
@@ -16,42 +16,76 @@ sudo apt install python3 python3-venv python3-tk xclip
 
 `python3-tk` is required for the dialog and for reading the KiCad clipboard. `xclip` is optional but useful for clipboard debugging; the app itself uses Tk’s clipboard API.
 
-## Install (KiCad plugin)
+## Install (Plugin and Content Manager)
 
-From this repo:
+### Add as a KiCad repository
+
+Same flow as the official repo (`https://repository.kicad.org/repository.json`), but pointing at this GitHub project:
+
+1. Open **Plugin and Content Manager** → **Manage…** → **+** (Add)
+2. Name: `Partsfinder repository`
+3. URL:
+
+```text
+https://raw.githubusercontent.com/Supermagnum/partsfinder/main/repository.json
+```
+
+4. Install **Partsfinder** from the package list
+5. **Preferences → Plugins** — enable the **KiCad API**
+6. Open the **schematic editor** (KiCad 11+), **Tools → External Plugins → Refresh Plugins**, then use the toolbar button
+
+Index files: [`repository.json`](repository.json), [`packages.json`](packages.json). Package source metadata: [`pcm/metadata.json`](pcm/metadata.json).
+
+### Build / refresh the repository index
+
+After changing the plugin, regenerate the zip and update hashes:
 
 ```bash
 cd /path/to/partsfinder
-./scripts/install_kicad_plugin.sh
-# development (symlinks into the plugins dir):
-# ./scripts/install_kicad_plugin.sh --editable
+./scripts/build_pcm_package.sh
 ```
 
-This installs into `~/.local/share/KiCad/10.0/plugins/com.supermagnum.partsfinder/`.
+This writes:
 
-Then in KiCad:
+- `pcm/packages/partsfinder-*-pcm.zip` (downloaded by PCM via the GitHub raw URL)
+- `packages.json` and `repository.json` (sha256 + timestamps)
+- `dist/partsfinder-*-pcm.zip` (local copy)
 
-1. **Preferences → Plugins** — enable the **KiCad API**
-2. Open the **PCB editor**
-3. **Tools → External Plugins → Refresh Plugins**
-4. Wait for KiCad to create the plugin venv (first time can take a minute), then use the **Partsfinder** toolbar button
+Commit and push those files so the repository URL stays valid.
 
-Override install location with `KICAD_PLUGINS_DIR` or `KICAD_VERSION` if needed.
+### Install from file
+
+**Plugin and Content Manager** → **Install from File…** → choose `dist/partsfinder-*-pcm.zip` (or the copy under `pcm/packages/`).
+
+### Dev / manual plugin-dir install
+
+```bash
+./scripts/install_kicad_plugin.sh
+# or: ./scripts/install_kicad_plugin.sh --editable
+```
+
+Default path: `~/.local/share/KiCad/11.0/plugins/com.github.Supermagnum.partsfinder/`.
+
+```bash
+KICAD_VERSION=10.0 ./scripts/install_kicad_plugin.sh   # package files only; KiCad 10 has no schematic IPC toolbar
+```
+
+Override with `KICAD_PLUGINS_DIR` or `KICAD_VERSION` if needed.
 
 ## Workflow
 
 1. In the schematic editor, **select exactly one** capacitor or resistor (or one passive plus non-passives — the tool picks the single C/R).
 2. Press **Ctrl+C**. KiCad puts the symbol s-expression on the clipboard (original UUID included).
-3. Switch to the **PCB editor** and click the **Partsfinder** toolbar button (or Tools → External Plugins → Partsfinder).
+3. Click the **Partsfinder** toolbar button (or Tools → External Plugins → Partsfinder). On KiCad 10: `python -m partsfinder`.
 4. Confirm Value, set filters (voltage, RF/high-Q, package size, hide out-of-stock, etc.), click **Search**.
 5. Select a row. Resolve the footprint if needed (**Choose from libraries…** uses your `fp-lib-table`).
 6. **Save the schematic in KiCad** before accepting.
 7. Click **Accept selected**. The tool writes only that symbol’s properties on disk.
-8. In the schematic editor: **File → Revert** so the editor reloads the file. Unsaved editor changes will be discarded — that is why you must save first.
+8. **File → Revert** so the editor reloads the file. Unsaved editor changes will be discarded — that is why you must save first.
 
-Nothing is written until you Accept. When launched from the PCB toolbar, the plugin tries to take the project directory from the open board via IPC; clipboard write-back still targets the matching `.kicad_sch` UUID.
+Nothing is written until you Accept. When launched from the schematic toolbar, the plugin tries to take the project directory from the open schematic via IPC; write-back still matches the clipboard symbol UUID in `.kicad_sch`.
 
-## Optional CLI / venv (tests and terminal use)
+## Optional CLI / venv (tests and KiCad 10)
 
 ```bash
 cd /path/to/partsfinder
@@ -124,7 +158,7 @@ Standard EIA sizes are mapped to configured KiCad libraries via `~/.config/kicad
 ## Limitations
 
 - **jlcsearch** is a community index of JLCPCB/LCSC parts. It can be unavailable, incomplete, or out of date; DigiKey/Mouser (with keys) can fill gaps.
-- **KiCad 10 IPC plugins are PCB-editor only.** Schematic toolbar actions need KiCad 11. This plugin launches from the PCB editor; symbol selection uses Ctrl+C and write-back edits `.kicad_sch` on disk.
+- **Schematic IPC toolbar actions need KiCad 11+.** KiCad 9/10 only load IPC plugins in the PCB editor; this plugin is schematic-scoped and will not appear there. On KiCad 10 use the CLI. Symbol selection still uses Ctrl+C; write-back edits `.kicad_sch` on disk until live schematic edit APIs are used.
 - **Non-standard packages** (1111, custom RF land patterns) need a footprint you provide — generate one or import from SnapEDA / manufacturer data.
 - Multi-unit / multi-select: select a single C or R (or clear extras) before Ctrl+C if more than one passive is on the clipboard.
 

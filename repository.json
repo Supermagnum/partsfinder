@@ -1,0 +1,17 @@
+{
+  "$schema": "https://go.kicad.org/pcm/schemas/v2#/definitions/Repository",
+  "schema_version": 2,
+  "name": "Partsfinder repository",
+  "maintainer": {
+    "name": "Supermagnum",
+    "contact": {
+      "github": "https://github.com/Supermagnum/partsfinder"
+    }
+  },
+  "packages": {
+    "url": "https://raw.githubusercontent.com/Supermagnum/partsfinder/main/packages.json",
+    "sha256": "1489f7dfbab40497cfe945fcf633f3dcbb1f3a5e4710f8708f3cbc0afdfe1a50",
+    "update_timestamp": 1796814849,
+    "update_time_utc": "2026-12-09 11:14:09"
+  }
+}

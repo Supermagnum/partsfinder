@@ -1,4 +1,4 @@
-"""KiCad IPC action entrypoint: launch Partsfinder from the PCB editor toolbar."""
+"""KiCad IPC action entrypoint: launch Partsfinder from the schematic editor toolbar."""
 
 from __future__ import annotations
 

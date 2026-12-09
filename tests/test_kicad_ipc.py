@@ -2,7 +2,7 @@ from pathlib import Path
 
 from partsfinder.kicad_ipc import (
     normalize_project_path,
-    project_dir_from_board_project_path,
+    project_dir_from_document_project_path,
     resolve_project_dir_from_ipc,
 )
 
@@ -20,11 +20,67 @@ def test_normalize_project_path_none_and_empty():
     assert normalize_project_path("") is None
 
 
-def test_project_dir_from_board_project_path(tmp_path: Path):
+def test_project_dir_from_document_project_path(tmp_path: Path):
     pro = tmp_path / "demo.kicad_pro"
     pro.write_text("{}\n", encoding="utf-8")
-    assert project_dir_from_board_project_path(pro) == tmp_path
-    assert project_dir_from_board_project_path(tmp_path) == tmp_path
+    assert project_dir_from_document_project_path(pro) == tmp_path
+    assert project_dir_from_document_project_path(tmp_path) == tmp_path
+
+
+def test_plugin_json_is_schematic_scoped():
+    import json
+
+    root = Path(__file__).resolve().parents[1]
+    data = json.loads((root / "kicad_plugin" / "plugin.json").read_text(encoding="utf-8"))
+    scopes = data["actions"][0]["scopes"]
+    assert scopes == ["schematic"]
+    assert "pcb" not in scopes
+    assert data["identifier"] == "com.github.Supermagnum.partsfinder"
+
+
+def test_pcm_metadata_json():
+    import json
+
+    root = Path(__file__).resolve().parents[1]
+    meta = json.loads((root / "pcm" / "metadata.json").read_text(encoding="utf-8"))
+    assert meta["type"] == "plugin"
+    assert meta["identifier"] == "com.github.Supermagnum.partsfinder"
+    assert meta["license"]
+    assert meta["author"]["name"]
+    assert meta["author"]["contact"]
+    assert meta["resources"]["homepage"]
+    ver = meta["versions"][0]
+    assert ver["runtime"] == "ipc"
+    assert ver["kicad_version"] == "11.0"
+    # Archive copy must not embed download_* (those go only in repo metadata).
+    for key in ("download_sha256", "download_url", "download_size", "install_size"):
+        assert key not in ver
+
+
+def test_pcm_repository_json_points_at_github():
+    import json
+
+    root = Path(__file__).resolve().parents[1]
+    repo = json.loads((root / "repository.json").read_text(encoding="utf-8"))
+    packages = json.loads((root / "packages.json").read_text(encoding="utf-8"))
+    assert repo["name"] == "Partsfinder repository"
+    assert repo["schema_version"] == 2
+    assert repo["packages"]["url"] == (
+        "https://raw.githubusercontent.com/Supermagnum/partsfinder/main/packages.json"
+    )
+    assert repo["packages"]["sha256"]
+    assert repo["packages"]["update_timestamp"]
+    assert packages["packages"]
+    pkg = packages["packages"][0]
+    assert pkg["identifier"] == "com.github.Supermagnum.partsfinder"
+    ver = pkg["versions"][0]
+    assert ver["download_url"].startswith(
+        "https://raw.githubusercontent.com/Supermagnum/partsfinder/main/pcm/packages/"
+    )
+    assert ver["download_sha256"]
+    assert ver["download_size"] > 0
+    zip_name = ver["download_url"].rsplit("/", 1)[-1]
+    assert (root / "pcm" / "packages" / zip_name).is_file()
 
 
 def test_resolve_project_dir_from_ipc_soft_fails_without_kicad():
