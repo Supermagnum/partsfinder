@@ -10,8 +10,8 @@
   },
   "packages": {
     "url": "https://raw.githubusercontent.com/Supermagnum/partsfinder/main/packages.json",
-    "sha256": "1489f7dfbab40497cfe945fcf633f3dcbb1f3a5e4710f8708f3cbc0afdfe1a50",
-    "update_timestamp": 1796814849,
-    "update_time_utc": "2026-12-09 11:14:09"
+    "sha256": "50de8bf599965812e70fdb151926a92277547b797508294b6b85fe46c62bd74d",
+    "update_timestamp": 1796815155,
+    "update_time_utc": "2026-12-09 11:19:15"
   }
 }

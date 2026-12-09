@@ -1,8 +1,8 @@
 {
   "$schema": "https://go.kicad.org/pcm/schemas/v2",
   "name": "Partsfinder",
-  "description": "Schematic plugin to pick capacitors and resistors and write Footprint/MPN fields.",
-  "description_full": "Partsfinder is a schematic-editor IPC plugin for choosing capacitors and resistors from free part APIs (jlcsearch, optional DigiKey/Mouser).\n\nSelect a capacitor or resistor, copy it (Ctrl+C), run Partsfinder, accept a match, and the tool writes Footprint, MPN, Manufacturer, and distributor part numbers into the .kicad_sch file (clipboard + on-disk write-back).\n\nThe toolbar action is schematic-scoped (KiCad 11+). On KiCad 10 use the CLI: python -m partsfinder.",
+  "description": "Pick capacitors and resistors and write Footprint/MPN into the schematic.",
+  "description_full": "Partsfinder chooses capacitors and resistors from free part APIs (jlcsearch, optional DigiKey/Mouser) and writes Footprint, MPN, Manufacturer, and distributor part numbers into the .kicad_sch file (clipboard + on-disk write-back).\n\nWorkflow: select a capacitor or resistor in the schematic, Ctrl+C, run Partsfinder, Accept, then File → Revert.\n\nCompatible with KiCad 10.0+. On KiCad 10 the toolbar action appears in the PCB editor (KiCad 10 has no schematic IPC actions). On KiCad 11+ it also appears in the schematic editor.",
   "identifier": "com.github.Supermagnum.partsfinder",
   "type": "plugin",
   "author": {
@@ -25,7 +25,7 @@
     {
       "version": "0.1.0",
       "status": "development",
-      "kicad_version": "11.0",
+      "kicad_version": "10.0",
       "runtime": "ipc"
     }
   ]

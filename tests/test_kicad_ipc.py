@@ -27,14 +27,14 @@ def test_project_dir_from_document_project_path(tmp_path: Path):
     assert project_dir_from_document_project_path(tmp_path) == tmp_path
 
 
-def test_plugin_json_is_schematic_scoped():
+def test_plugin_json_scopes_include_schematic_and_pcb():
     import json
 
     root = Path(__file__).resolve().parents[1]
     data = json.loads((root / "kicad_plugin" / "plugin.json").read_text(encoding="utf-8"))
     scopes = data["actions"][0]["scopes"]
-    assert scopes == ["schematic"]
-    assert "pcb" not in scopes
+    assert "schematic" in scopes
+    assert "pcb" in scopes
     assert data["identifier"] == "com.github.Supermagnum.partsfinder"
 
 
@@ -51,7 +51,7 @@ def test_pcm_metadata_json():
     assert meta["resources"]["homepage"]
     ver = meta["versions"][0]
     assert ver["runtime"] == "ipc"
-    assert ver["kicad_version"] == "11.0"
+    assert ver["kicad_version"] == "10.0"
     # Archive copy must not embed download_* (those go only in repo metadata).
     for key in ("download_sha256", "download_url", "download_size", "install_size"):
         assert key not in ver

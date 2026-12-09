@@ -2,7 +2,7 @@
   "$schema": "https://go.kicad.org/api/schemas/v1",
   "identifier": "com.github.Supermagnum.partsfinder",
   "name": "Partsfinder",
-  "description": "Schematic editor plugin: choose capacitors and resistors (clipboard + on-disk write-back).",
+  "description": "Choose capacitors and resistors for schematics (clipboard + on-disk write-back).",
   "runtime": {
     "type": "python",
     "min_version": "3.11"
@@ -13,7 +13,7 @@
       "name": "Partsfinder",
       "description": "Search parts and write Footprint / MPN / Manufacturer into the selected schematic symbol.",
       "show-button": true,
-      "scopes": ["schematic"],
+      "scopes": ["schematic", "pcb"],
       "entrypoint": "run_partsfinder.py",
       "icons-light": ["icon.png"],
       "icons-dark": ["icon.png"]
