@@ -53,7 +53,7 @@ def test_apply_updates_footprint_and_insert_mpn(project_copy: Path):
     assert original[find_symbol_span(original, UUID)[1] :] == new_text[find_symbol_span(new_text, UUID)[1] :]
     names = {c.name: c for c in changes}
     assert names["Footprint"].action == "updated"
-    assert names["Footprint"].old_value == ""
+    assert names["Footprint"].new_value == "Capacitor_SMD:C_0402_1005Metric"
     assert names["MPN"].action == "inserted"
     assert names["LCSC"].action == "inserted"
     assert 'property "Footprint" "Capacitor_SMD:C_0402_1005Metric"' in new_text
