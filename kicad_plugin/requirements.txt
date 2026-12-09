@@ -1,2 +1,4 @@
+# Keep this minimal so KiCad can create the plugin venv quickly.
+# kicad-python is optional (soft-imported for project path); omit it here so a
+# failed/slow pip install cannot block the toolbar action from appearing.
 requests>=2.31
-kicad-python>=0.1.0

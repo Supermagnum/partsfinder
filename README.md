@@ -2,10 +2,12 @@
 
 IPC plugin for choosing **capacitors** and **resistors** for KiCad schematics. Select a symbol, search free part APIs, accept a row, and the tool writes Footprint / MPN / Manufacturer / distributor PN into the `.kicad_sch` file (clipboard + on-disk edit).
 
-**Compatible with KiCad 10.0+.** Scopes are `schematic` and `pcb`:
+**Compatible with KiCad 10.0+.**
 
-- **KiCad 10**: toolbar button in the **PCB editor** (KiCad 10 has no schematic IPC actions)
-- **KiCad 11+**: toolbar button in the **schematic editor** (and PCB)
+- **KiCad 10**: **PCB editor** → **Tools → External Plugins → Partsfinder** (and toolbar). KiCad 10 has no schematic IPC actions.
+- **KiCad 11+**: also registers a schematic-scoped action.
+
+IPC plugins do **not** appear on component right-click, and on KiCad 10 they do **not** appear under the schematic Tools menu.
 
 ## Requirements
 
@@ -35,9 +37,7 @@ https://raw.githubusercontent.com/Supermagnum/partsfinder/main/repository.json
 
 4. Install **Partsfinder** from the package list
 5. **Preferences → Plugins** — enable the **KiCad API**
-6. Refresh plugins, then use the toolbar button:
-   - KiCad 10: open the **PCB editor**
-   - KiCad 11+: open the **schematic editor**
+6. Open the **PCB editor**, then **Tools → External Plugins → Refresh Plugins**. Wait for the plugin venv, then open **Partsfinder** from that menu (or the toolbar). On KiCad 11+ a schematic toolbar action is also registered.
 
 Index files: [`repository.json`](repository.json), [`packages.json`](packages.json). Package source metadata: [`pcm/metadata.json`](pcm/metadata.json).
 
@@ -161,7 +161,7 @@ Standard EIA sizes are mapped to configured KiCad libraries via `~/.config/kicad
 ## Limitations
 
 - **jlcsearch** is a community index of JLCPCB/LCSC parts. It can be unavailable, incomplete, or out of date; DigiKey/Mouser (with keys) can fill gaps.
-- **KiCad 10 has no schematic IPC toolbar.** The same plugin action is registered for `pcb` so you can launch it from the PCB editor on KiCad 10; selection still uses Ctrl+C in the schematic, and write-back edits `.kicad_sch` on disk.
+- **KiCad 10 has no schematic IPC toolbar / context menu.** Look under **PCB editor → Tools → External Plugins** (not schematic Tools, not component right-click). Selection still uses Ctrl+C in the schematic; write-back edits `.kicad_sch` on disk.
 - **Non-standard packages** (1111, custom RF land patterns) need a footprint you provide — generate one or import from SnapEDA / manufacturer data.
 - Multi-unit / multi-select: select a single C or R (or clear extras) before Ctrl+C if more than one passive is on the clipboard.
 

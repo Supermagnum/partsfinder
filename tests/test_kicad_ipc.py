@@ -27,15 +27,16 @@ def test_project_dir_from_document_project_path(tmp_path: Path):
     assert project_dir_from_document_project_path(tmp_path) == tmp_path
 
 
-def test_plugin_json_scopes_include_schematic_and_pcb():
+def test_plugin_json_has_separate_pcb_and_schematic_actions():
     import json
 
     root = Path(__file__).resolve().parents[1]
     data = json.loads((root / "kicad_plugin" / "plugin.json").read_text(encoding="utf-8"))
-    scopes = data["actions"][0]["scopes"]
-    assert "schematic" in scopes
-    assert "pcb" in scopes
     assert data["identifier"] == "com.github.Supermagnum.partsfinder"
+    by_id = {a["identifier"]: a for a in data["actions"]}
+    assert by_id["partsfinder"]["scopes"] == ["pcb"]
+    assert by_id["partsfinder_schematic"]["scopes"] == ["schematic"]
+    assert by_id["partsfinder"]["entrypoint"] == "run_partsfinder.py"
 
 
 def test_pcm_metadata_json():

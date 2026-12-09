@@ -13,7 +13,17 @@
       "name": "Partsfinder",
       "description": "Search parts and write Footprint / MPN / Manufacturer into the selected schematic symbol.",
       "show-button": true,
-      "scopes": ["schematic", "pcb"],
+      "scopes": ["pcb"],
+      "entrypoint": "run_partsfinder.py",
+      "icons-light": ["icon.png"],
+      "icons-dark": ["icon.png"]
+    },
+    {
+      "identifier": "partsfinder_schematic",
+      "name": "Partsfinder",
+      "description": "Search parts and write Footprint / MPN / Manufacturer into the selected schematic symbol.",
+      "show-button": true,
+      "scopes": ["schematic"],
       "entrypoint": "run_partsfinder.py",
       "icons-light": ["icon.png"],
       "icons-dark": ["icon.png"]
