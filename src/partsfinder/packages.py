@@ -103,3 +103,53 @@ def package_rank(code: str | None, preferred: str) -> tuple[int, float]:
         return (999, 1e9)
     pref_area = package_area(normalize_package_code(preferred) or preferred)
     return (allowed.index(norm), abs(package_area(norm) - pref_area))
+
+
+# Common SMD diode case codes (not EIA chip sizes).
+DIODE_CASE_CODES: tuple[str, ...] = (
+    "SOD-123FL",
+    "SOD-123F",
+    "SOD-123",
+    "SOD-323F",
+    "SOD-323",
+    "SOD-523",
+    "SOD-882",
+    "SOD-923",
+    "SMA",
+    "SMB",
+    "SMC",
+)
+
+
+def normalize_diode_package(raw: str | None) -> str | None:
+    """Normalize diode package strings like 'SMA(DO-214AC)' or 'sod-123'."""
+    if not raw:
+        return None
+    text = raw.strip().upper().replace(" ", "")
+    if "(" in text:
+        text = text.split("(", 1)[0].strip()
+    for code in DIODE_CASE_CODES:
+        compact = code.replace(" ", "")
+        if text == compact or text.startswith(compact):
+            return code
+    # Fall back to EIA chip codes when present (0402 diode, …).
+    return normalize_package_code(raw)
+
+
+def diode_search_packages(package: str) -> list[str]:
+    """Packages to query for a diode search.
+
+    EIA chip sizes expand to the usual larger-or-equal ladder. Named diode cases
+    (SOD-123, SMA, …) are exact-match only.
+    """
+    raw = package.strip()
+    if not raw:
+        raise ValueError("Empty diode package")
+    eia = normalize_package_code(raw)
+    # Treat pure EIA entries as chip sizes; otherwise exact diode case.
+    if eia and raw.upper().replace(" ", "") in {eia, f"D{eia}", f"C{eia}"}:
+        return allowed_packages(eia)
+    case = normalize_diode_package(raw)
+    if case is None:
+        raise ValueError(f"Unknown diode package: {package!r}")
+    return [case]

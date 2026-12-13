@@ -8,10 +8,21 @@ from typing import Any, Callable
 import requests
 
 from partsfinder.cache import ResponseCache
-from partsfinder.models import CapacitorQuery, PartMatch, ResistorQuery
-from partsfinder.packages import normalize_package_code
+from partsfinder.models import (
+    CapacitorQuery,
+    DiodeQuery,
+    InductorQuery,
+    LedQuery,
+    PartMatch,
+    ResistorQuery,
+)
+from partsfinder.packages import normalize_diode_package, normalize_package_code
 from partsfinder.part_type import PartKind
-from partsfinder.values import parse_capacitance_farads, parse_resistance_ohms
+from partsfinder.values import (
+    parse_capacitance_farads,
+    parse_inductance_henries,
+    parse_resistance_ohms,
+)
 
 TokenProvider = Callable[[], str]
 JsonPoster = Callable[[str, dict[str, Any], dict[str, str]], dict[str, Any]]
@@ -124,6 +135,196 @@ def product_to_capacitor(product: dict[str, Any]) -> PartMatch | None:
         distributor_pn=dkpn,
         is_rf_high_q=is_rf,
         is_ceramic=is_ceramic,
+        description=desc,
+        raw=product,
+    )
+
+
+def _parse_current_a(text: str | None) -> float | None:
+    if not text:
+        return None
+    import re
+
+    m = re.search(r"(\d+(?:\.\d+)?)\s*(m)?A\b", text, re.I)
+    if not m:
+        return None
+    val = float(m.group(1))
+    return val * 1e-3 if m.group(2) else val
+
+
+def product_to_diode(product: dict[str, Any]) -> PartMatch | None:
+    params = _param_map(product)
+    desc = str(product.get("ProductDescription") or product.get("Description") or "")
+    blob = " ".join([desc, " ".join(params.values())]).lower()
+    if "led" in blob and "diode" not in blob and "rectifier" not in blob:
+        return None
+    pkg = normalize_diode_package(
+        params.get("Package / Case") or params.get("Supplier Device Package") or ""
+    )
+    mpn = str(product.get("ManufacturerProductNumber") or product.get("ManufacturerPartNumber") or "")
+    mfr = ""
+    man = product.get("Manufacturer")
+    if isinstance(man, dict):
+        mfr = str(man.get("Name") or "")
+    elif isinstance(man, str):
+        mfr = man
+    stock = product.get("QuantityAvailable")
+    unit_price = None
+    pricing = product.get("UnitPrice")
+    if pricing is not None:
+        try:
+            unit_price = float(pricing)
+        except (TypeError, ValueError):
+            unit_price = None
+    reverse_v = _parse_voltage(
+        params.get("Voltage - DC Reverse (Vr) (Max)")
+        or params.get("Voltage - Zener (Nom) (Vz)")
+        or params.get("Voltage - Rated")
+    )
+    forward_i = _parse_current_a(
+        params.get("Current - Average Rectified (Io)") or params.get("Current - Reverse Leakage @ Vr")
+    )
+    if forward_i is None:
+        forward_i = _parse_current_a(params.get("Current - Average Rectified (Io)"))
+    forward_v = _parse_voltage(params.get("Voltage - Forward (Vf) (Max) @ If"))
+    is_schottky = "schottky" in blob
+    is_zener = "zener" in blob
+    return PartMatch(
+        mpn=mpn,
+        manufacturer=mfr,
+        value=reverse_v or 0.0,
+        kind=PartKind.DIODE,
+        voltage=reverse_v,
+        package=pkg,
+        stock=int(stock) if stock is not None else None,
+        price=unit_price,
+        source="digikey",
+        datasheet_url=product.get("ProductUrl"),
+        distributor_pn=str(product.get("DigiKeyPartNumber") or "") or None,
+        current_a=forward_i,
+        forward_voltage=forward_v,
+        is_schottky=is_schottky,
+        is_zener=is_zener,
+        description=desc,
+        raw=product,
+    )
+
+
+def product_to_led(product: dict[str, Any]) -> PartMatch | None:
+    params = _param_map(product)
+    desc = str(product.get("ProductDescription") or product.get("Description") or "")
+    blob = (desc + " " + " ".join(params.values())).lower()
+    if "led" not in blob and "light emitting" not in blob:
+        return None
+    pkg = normalize_package_code(params.get("Package / Case") or params.get("Supplier Device Package"))
+    mpn = str(product.get("ManufacturerProductNumber") or product.get("ManufacturerPartNumber") or "")
+    mfr = ""
+    man = product.get("Manufacturer")
+    if isinstance(man, dict):
+        mfr = str(man.get("Name") or "")
+    elif isinstance(man, str):
+        mfr = man
+    stock = product.get("QuantityAvailable")
+    unit_price = None
+    pricing = product.get("UnitPrice")
+    if pricing is not None:
+        try:
+            unit_price = float(pricing)
+        except (TypeError, ValueError):
+            unit_price = None
+    color = params.get("Color") or params.get("Millicandela Rating")
+    color_s = str(color).strip().lower() if color and "mcd" not in str(color).lower() else None
+    wavelength = None
+    wl_raw = params.get("Wavelength - Peak") or params.get("Wavelength - Dominant")
+    if wl_raw:
+        import re
+
+        m = re.search(r"(\d+(?:\.\d+)?)", str(wl_raw))
+        if m:
+            wavelength = float(m.group(1))
+    forward_v = _parse_voltage(params.get("Voltage - Forward (Vf) (Typ)"))
+    forward_i = _parse_current_a(params.get("Current - Test") or params.get("Current - Max"))
+    return PartMatch(
+        mpn=mpn,
+        manufacturer=mfr,
+        value=wavelength or 0.0,
+        kind=PartKind.LED,
+        voltage=forward_v,
+        package=pkg,
+        stock=int(stock) if stock is not None else None,
+        price=unit_price,
+        source="digikey",
+        datasheet_url=product.get("ProductUrl"),
+        distributor_pn=str(product.get("DigiKeyPartNumber") or "") or None,
+        current_a=forward_i,
+        forward_voltage=forward_v,
+        color=color_s,
+        wavelength_nm=wavelength,
+        description=desc,
+        raw=product,
+    )
+
+
+def product_to_inductor(product: dict[str, Any]) -> PartMatch | None:
+    params = _param_map(product)
+    ind_raw = params.get("Inductance")
+    if not ind_raw:
+        return None
+    try:
+        henries = parse_inductance_henries(ind_raw.replace(" ", ""))
+    except ValueError:
+        return None
+    pkg = normalize_package_code(params.get("Package / Case") or params.get("Case Code (Imperial)"))
+    desc = str(product.get("ProductDescription") or product.get("Description") or "")
+    mpn = str(product.get("ManufacturerProductNumber") or product.get("ManufacturerPartNumber") or "")
+    mfr = ""
+    man = product.get("Manufacturer")
+    if isinstance(man, dict):
+        mfr = str(man.get("Name") or "")
+    elif isinstance(man, str):
+        mfr = man
+    stock = product.get("QuantityAvailable")
+    unit_price = None
+    pricing = product.get("UnitPrice")
+    if pricing is not None:
+        try:
+            unit_price = float(pricing)
+        except (TypeError, ValueError):
+            unit_price = None
+    dkpn = str(product.get("DigiKeyPartNumber") or "") or None
+    current = None
+    for key in (
+        "Current Rating",
+        "Current Rating - DC",
+        "Current - Saturation (Isat)",
+        "Current - Saturation",
+    ):
+        current = _parse_current_a(params.get(key))
+        if current is not None:
+            break
+    dcr = None
+    dcr_raw = params.get("DC Resistance (DCR)") or params.get("DC Resistance")
+    if dcr_raw:
+        try:
+            dcr = parse_resistance_ohms(
+                dcr_raw.replace("Ω", "").replace("Ohms", "").replace("Ohm", "").strip()
+            )
+        except ValueError:
+            dcr = None
+    return PartMatch(
+        mpn=mpn,
+        manufacturer=mfr,
+        value=henries,
+        kind=PartKind.INDUCTOR,
+        package=pkg,
+        stock=int(stock) if stock is not None else None,
+        price=unit_price,
+        source="digikey",
+        datasheet_url=product.get("ProductUrl"),
+        distributor_pn=dkpn,
+        tolerance_percent=_parse_tolerance_percent(params.get("Tolerance")),
+        current_a=current,
+        dcr_ohms=dcr,
         description=desc,
         raw=product,
     )
@@ -294,6 +495,53 @@ class DigiKeyClient:
         parts: list[PartMatch] = []
         for product in self._search(kw):
             m = product_to_resistor(product)
+            if m is not None:
+                parts.append(m)
+        return parts
+
+    def search_inductors(self, query: InductorQuery) -> list[PartMatch]:
+        if not self.enabled:
+            return []
+        from partsfinder.values import format_inductance
+
+        kw = f"{format_inductance(query.inductance_henries)} inductor {query.package_min}"
+        parts: list[PartMatch] = []
+        for product in self._search(kw):
+            m = product_to_inductor(product)
+            if m is not None:
+                parts.append(m)
+        return parts
+
+    def search_diodes(self, query: DiodeQuery) -> list[PartMatch]:
+        if not self.enabled:
+            return []
+        bits = ["diode", query.package]
+        if query.keyword.strip():
+            bits.insert(0, query.keyword.strip())
+        if query.schottky_only:
+            bits.append("schottky")
+        if query.zener_only:
+            bits.append("zener")
+        kw = " ".join(bits)
+        parts: list[PartMatch] = []
+        for product in self._search(kw):
+            m = product_to_diode(product)
+            if m is not None:
+                parts.append(m)
+        return parts
+
+    def search_leds(self, query: LedQuery) -> list[PartMatch]:
+        if not self.enabled:
+            return []
+        bits = ["LED", query.package_min]
+        if query.keyword.strip():
+            bits.insert(0, query.keyword.strip())
+        if query.color.strip():
+            bits.append(query.color.strip())
+        kw = " ".join(bits)
+        parts: list[PartMatch] = []
+        for product in self._search(kw):
+            m = product_to_led(product)
             if m is not None:
                 parts.append(m)
         return parts

@@ -80,14 +80,27 @@ def parse_clipboard_symbols(text: str) -> list[ClipboardSymbol]:
 def select_passive_symbol(
     symbols: list[ClipboardSymbol],
 ) -> tuple[ClipboardSymbol | None, str | None]:
-    """Pick a single capacitor/resistor, or return an error message."""
-    passives = [s for s in symbols if s.kind in (PartKind.CAPACITOR, PartKind.RESISTOR)]
+    """Pick a single capacitor/resistor/inductor/diode/LED, or return an error."""
+    supported = (
+        PartKind.CAPACITOR,
+        PartKind.RESISTOR,
+        PartKind.INDUCTOR,
+        PartKind.DIODE,
+        PartKind.LED,
+    )
+    passives = [s for s in symbols if s.kind in supported]
     if not symbols:
         return None, "Clipboard does not contain a KiCad symbol. Select one and press Ctrl+C."
     if not passives:
         refs = ", ".join(s.reference or s.lib_id for s in symbols) or "(unknown)"
-        return None, f"No capacitor or resistor in clipboard selection ({refs})."
+        return (
+            None,
+            f"No capacitor, resistor, inductor, diode, or LED in clipboard selection ({refs}).",
+        )
     if len(passives) > 1:
         refs = ", ".join(f"{s.reference}={s.value}" for s in passives)
-        return None, f"Multiple passives on clipboard ({refs}). Select exactly one C or R and Ctrl+C."
+        return (
+            None,
+            f"Multiple passives on clipboard ({refs}). Select exactly one C, R, L, D, or LED and Ctrl+C.",
+        )
     return passives[0], None

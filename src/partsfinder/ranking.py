@@ -4,8 +4,21 @@ from __future__ import annotations
 
 import re
 
-from partsfinder.models import CapacitorQuery, PartMatch, ResistorQuery
-from partsfinder.packages import allowed_packages, normalize_package_code, package_rank
+from partsfinder.models import (
+    CapacitorQuery,
+    DiodeQuery,
+    InductorQuery,
+    LedQuery,
+    PartMatch,
+    ResistorQuery,
+)
+from partsfinder.packages import (
+    allowed_packages,
+    diode_search_packages,
+    normalize_diode_package,
+    normalize_package_code,
+    package_rank,
+)
 from partsfinder.part_type import PartKind
 
 _COG_ALIASES = {"C0G", "NP0", "C0G/NP0", "NP0/C0G", "CG", "C0G(NP0)"}
@@ -161,6 +174,96 @@ def filter_resistors(parts: list[PartMatch], query: ResistorQuery) -> list[PartM
             pkg_raw = (p.package or "").lower()
             if "x" in pkg_raw:
                 continue
+        if query.hide_out_of_stock and not in_stock(p):
+            continue
+        out.append(p)
+    return out
+
+
+def filter_inductors(parts: list[PartMatch], query: InductorQuery) -> list[PartMatch]:
+    allowed = set(allowed_packages(query.package_min))
+    out: list[PartMatch] = []
+    for p in parts:
+        pkg = normalize_package_code(p.package)
+        if pkg is None or pkg not in allowed:
+            continue
+        if abs(p.value - query.inductance_henries) > query.inductance_henries * 0.0001 + 1e-24:
+            continue
+        if query.min_current_a > 0:
+            if p.current_a is None or p.current_a < query.min_current_a - 1e-12:
+                continue
+        if query.max_dcr_ohms is not None:
+            if p.dcr_ohms is None or p.dcr_ohms > query.max_dcr_ohms + 1e-12:
+                continue
+        if p.tolerance_percent is not None and p.tolerance_percent > query.max_tolerance_percent + 1e-12:
+            continue
+        if query.smd_only:
+            desc = (p.description + " " + (p.package or "")).lower()
+            if "transformer" in desc or "through hole" in desc or "radial" in desc:
+                continue
+        if query.hide_out_of_stock and not in_stock(p):
+            continue
+        out.append(p)
+    return out
+
+
+def _keyword_matches(part: PartMatch, keyword: str) -> bool:
+    kw = keyword.strip().lower()
+    if not kw:
+        return True
+    blob = " ".join([part.mpn, part.manufacturer, part.description, part.distributor_pn or ""]).lower()
+    return kw in blob
+
+
+def filter_diodes(parts: list[PartMatch], query: DiodeQuery) -> list[PartMatch]:
+    try:
+        allowed = {normalize_diode_package(p) or p for p in diode_search_packages(query.package)}
+    except ValueError:
+        allowed = {normalize_diode_package(query.package) or query.package.strip().upper()}
+    out: list[PartMatch] = []
+    for p in parts:
+        pkg = normalize_diode_package(p.package)
+        if pkg is None or pkg not in allowed:
+            continue
+        if not _keyword_matches(p, query.keyword):
+            continue
+        if query.schottky_only and not p.is_schottky:
+            continue
+        if query.zener_only and not p.is_zener:
+            continue
+        if query.min_reverse_voltage > 0:
+            if p.voltage is None or p.voltage < query.min_reverse_voltage - 1e-12:
+                continue
+        if query.min_forward_current > 0:
+            if p.current_a is None or p.current_a < query.min_forward_current - 1e-12:
+                continue
+        if query.hide_out_of_stock and not in_stock(p):
+            continue
+        out.append(p)
+    return out
+
+
+def filter_leds(parts: list[PartMatch], query: LedQuery) -> list[PartMatch]:
+    allowed = set(allowed_packages(query.package_min))
+    color_kw = query.color.strip().lower()
+    out: list[PartMatch] = []
+    for p in parts:
+        pkg = normalize_package_code(p.package)
+        if pkg is None or pkg not in allowed:
+            continue
+        if not _keyword_matches(p, query.keyword):
+            continue
+        if color_kw:
+            # Prefer structured color; fall back to whole-word match in text
+            # (avoids "red" matching inside "infrared").
+            color_field = (p.color or "").lower()
+            if color_field:
+                if color_kw not in color_field.split("-") and color_kw != color_field:
+                    continue
+            else:
+                blob = f"{p.description} {p.mpn}".lower()
+                if not re.search(rf"(?<![a-z]){re.escape(color_kw)}(?![a-z])", blob):
+                    continue
         if query.hide_out_of_stock and not in_stock(p):
             continue
         out.append(p)

@@ -1,4 +1,4 @@
-"""Parse KiCad Value strings for capacitance and resistance."""
+"""Parse KiCad Value strings for capacitance, resistance, and inductance."""
 
 from __future__ import annotations
 
@@ -31,6 +31,19 @@ _RES_RE = re.compile(
       | (?P<num>\d+(?:\.\d+)?)(?P<prefix>[rRkKmMuUµμ]?)
     )
     \s*(?:ohm|ohms|Ω)?\s*$
+    """,
+    re.VERBOSE | re.IGNORECASE,
+)
+
+# 10uH, 4.7uH, 100nH, 1mH, 4u7H
+_IND_RE = re.compile(
+    r"""
+    ^\s*
+    (?:
+        (?P<a>\d+)(?P<mid>[fpnuµμmk])(?P<b>\d+)\s*[Hh]
+      | (?P<num>\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*(?P<prefix>[fpnuµμmk]?)\s*[Hh]?
+    )
+    \s*$
     """,
     re.VERBOSE | re.IGNORECASE,
 )
@@ -116,3 +129,55 @@ def format_resistance(ohms: float) -> str:
     if ohms >= 1e-3:
         return f"{ohms * 1e3:g}m"
     return f"{ohms:g}"
+
+
+def parse_inductance_henries(value: str) -> float:
+    """Parse '10uH', '4.7uH', '100nH', '1mH', '4u7H', '1e-5' into henries."""
+    text = value.strip()
+    if not text:
+        raise ValueError("Empty inductance value")
+
+    try:
+        bare = float(text)
+        if "e" in text.lower() or bare < 1e-3:
+            return bare
+    except ValueError:
+        pass
+
+    m = _IND_RE.match(text)
+    if not m:
+        raise ValueError(f"Cannot parse inductance: {value!r}")
+
+    if m.group("a") is not None:
+        num = float(f"{m.group('a')}.{m.group('b')}")
+        mid = m.group("mid")
+        scale = _SI_PREFIX.get(mid) or _SI_PREFIX.get(mid.lower())
+        if scale is None:
+            raise ValueError(f"Cannot parse inductance: {value!r}")
+        return num * scale
+
+    num = float(m.group("num"))
+    prefix = m.group("prefix") or ""
+    if prefix:
+        scale = _SI_PREFIX.get(prefix) or _SI_PREFIX.get(prefix.lower())
+        if scale is None:
+            raise ValueError(f"Unknown SI prefix in inductance: {value!r}")
+        return num * scale
+    if "e" in m.group("num").lower():
+        return num
+    # Bare number with trailing H (e.g. 1H) is henries.
+    if text.rstrip().lower().endswith("h"):
+        return num
+    raise ValueError(f"Inductance needs a unit prefix (n/u/m) or H: {value!r}")
+
+
+def format_inductance(henries: float) -> str:
+    if henries >= 1:
+        return f"{henries:g}H"
+    if henries >= 1e-3:
+        return f"{henries * 1e3:g}mH"
+    if henries >= 1e-6:
+        return f"{henries * 1e6:g}uH"
+    if henries >= 1e-9:
+        return f"{henries * 1e9:g}nH"
+    return f"{henries * 1e12:g}pH"

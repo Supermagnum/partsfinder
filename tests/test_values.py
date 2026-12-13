@@ -1,6 +1,11 @@
 import pytest
 
-from partsfinder.values import parse_capacitance_farads, parse_resistance_ohms
+from partsfinder.values import (
+    format_inductance,
+    parse_capacitance_farads,
+    parse_inductance_henries,
+    parse_resistance_ohms,
+)
 
 
 @pytest.mark.parametrize(
@@ -30,3 +35,24 @@ def test_parse_capacitance(text, expected):
 )
 def test_parse_resistance(text, expected):
     assert parse_resistance_ohms(text) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("10uH", 1e-5),
+        ("10u", 1e-5),
+        ("100nH", 1e-7),
+        ("4.7uH", 4.7e-6),
+        ("1mH", 1e-3),
+        ("4u7H", 4.7e-6),
+        ("1e-5", 1e-5),
+    ],
+)
+def test_parse_inductance(text, expected):
+    assert parse_inductance_henries(text) == pytest.approx(expected)
+
+
+def test_format_inductance_roundtrip():
+    assert format_inductance(1e-5) == "10uH"
+    assert format_inductance(1e-7) == "100nH"

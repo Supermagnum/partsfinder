@@ -4,8 +4,23 @@ from __future__ import annotations
 
 from partsfinder.cache import ResponseCache
 from partsfinder.config import ApiConfig, load_config
-from partsfinder.models import CapacitorQuery, PartMatch, ResistorQuery
-from partsfinder.ranking import filter_capacitors, filter_resistors, mark_rf_flags, rank_parts
+from partsfinder.models import (
+    CapacitorQuery,
+    DiodeQuery,
+    InductorQuery,
+    LedQuery,
+    PartMatch,
+    ResistorQuery,
+)
+from partsfinder.ranking import (
+    filter_capacitors,
+    filter_diodes,
+    filter_inductors,
+    filter_leds,
+    filter_resistors,
+    mark_rf_flags,
+    rank_parts,
+)
 from partsfinder.sources.digikey import DigiKeyClient
 from partsfinder.sources.jlcsearch import JlcSearchClient
 from partsfinder.sources.mouser import MouserClient
@@ -47,3 +62,27 @@ class PartSearch:
         parts.extend(self.mouser.search_resistors(query))
         filtered = filter_resistors(parts, query)
         return rank_parts(filtered, package_min=query.package_min, rf_high_q=query.thin_film)
+
+    def search_inductors(self, query: InductorQuery) -> list[PartMatch]:
+        parts: list[PartMatch] = []
+        parts.extend(self.jlc.search_inductors(query))
+        parts.extend(self.digikey.search_inductors(query))
+        parts.extend(self.mouser.search_inductors(query))
+        filtered = filter_inductors(parts, query)
+        return rank_parts(filtered, package_min=query.package_min, rf_high_q=False)
+
+    def search_diodes(self, query: DiodeQuery) -> list[PartMatch]:
+        parts: list[PartMatch] = []
+        parts.extend(self.jlc.search_diodes(query))
+        parts.extend(self.digikey.search_diodes(query))
+        parts.extend(self.mouser.search_diodes(query))
+        filtered = filter_diodes(parts, query)
+        return rank_parts(filtered, package_min=query.package, rf_high_q=False)
+
+    def search_leds(self, query: LedQuery) -> list[PartMatch]:
+        parts: list[PartMatch] = []
+        parts.extend(self.jlc.search_leds(query))
+        parts.extend(self.digikey.search_leds(query))
+        parts.extend(self.mouser.search_leds(query))
+        filtered = filter_leds(parts, query)
+        return rank_parts(filtered, package_min=query.package_min, rf_high_q=False)

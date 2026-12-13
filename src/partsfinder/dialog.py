@@ -1,4 +1,4 @@
-"""Tkinter dialog for capacitor / resistor part selection."""
+"""Tkinter dialog for capacitor / resistor / inductor / diode / LED selection."""
 
 from __future__ import annotations
 
@@ -29,10 +29,21 @@ from partsfinder.fp_lib_table import (
     list_configured_footprints,
     resolve_mod_file_to_lib_id,
 )
-from partsfinder.models import CapacitorQuery, PartMatch, ResistorQuery
+from partsfinder.models import (
+    CapacitorQuery,
+    DiodeQuery,
+    InductorQuery,
+    LedQuery,
+    PartMatch,
+    ResistorQuery,
+)
 from partsfinder.part_type import PartKind
 from partsfinder.search import PartSearch
-from partsfinder.values import parse_capacitance_farads, parse_resistance_ohms
+from partsfinder.values import (
+    parse_capacitance_farads,
+    parse_inductance_henries,
+    parse_resistance_ohms,
+)
 
 
 @dataclass
@@ -104,6 +115,15 @@ class PartsFinderDialog(tk.Tk):
         self.rf_var = tk.BooleanVar(value=False)
         self.thin_film_var = tk.BooleanVar(value=False)
         self.smd_only_var = tk.BooleanVar(value=True)
+        self.ind_min_current_var = tk.StringVar(value="0")
+        self.ind_max_dcr_var = tk.StringVar(value="")
+        self.ind_max_tol_var = tk.StringVar(value="20")
+        self.ind_smd_only_var = tk.BooleanVar(value=True)
+        self.diode_min_vr_var = tk.StringVar(value="0")
+        self.diode_min_if_var = tk.StringVar(value="0")
+        self.diode_schottky_var = tk.BooleanVar(value=False)
+        self.diode_zener_var = tk.BooleanVar(value=False)
+        self.led_color_var = tk.StringVar(value="")
         self.hide_oos_var = tk.BooleanVar(value=True)
 
         row0 = ttk.Frame(form)
@@ -150,6 +170,53 @@ class PartsFinderDialog(tk.Tk):
             side=tk.LEFT, padx=8
         )
 
+        self.ind_frame = ttk.Frame(form)
+        ind_row1 = ttk.Frame(self.ind_frame)
+        ind_row1.pack(fill=tk.X)
+        ttk.Label(ind_row1, text="Min current (A)").pack(side=tk.LEFT)
+        ttk.Entry(ind_row1, textvariable=self.ind_min_current_var, width=8).pack(
+            side=tk.LEFT, padx=4
+        )
+        ttk.Label(ind_row1, text="Max DCR (Ω, opt)").pack(side=tk.LEFT, padx=(12, 0))
+        ttk.Entry(ind_row1, textvariable=self.ind_max_dcr_var, width=8).pack(
+            side=tk.LEFT, padx=4
+        )
+        ttk.Label(ind_row1, text="Max tolerance (%)").pack(side=tk.LEFT, padx=(12, 0))
+        ttk.Entry(ind_row1, textvariable=self.ind_max_tol_var, width=6).pack(
+            side=tk.LEFT, padx=4
+        )
+        ind_row2 = ttk.Frame(self.ind_frame)
+        ind_row2.pack(fill=tk.X, pady=2)
+        ttk.Checkbutton(ind_row2, text="SMD only", variable=self.ind_smd_only_var).pack(
+            side=tk.LEFT, padx=8
+        )
+
+        self.diode_frame = ttk.Frame(form)
+        diode_row1 = ttk.Frame(self.diode_frame)
+        diode_row1.pack(fill=tk.X)
+        ttk.Label(diode_row1, text="Min Vr (V)").pack(side=tk.LEFT)
+        ttk.Entry(diode_row1, textvariable=self.diode_min_vr_var, width=8).pack(
+            side=tk.LEFT, padx=4
+        )
+        ttk.Label(diode_row1, text="Min If (A)").pack(side=tk.LEFT, padx=(12, 0))
+        ttk.Entry(diode_row1, textvariable=self.diode_min_if_var, width=8).pack(
+            side=tk.LEFT, padx=4
+        )
+        diode_row2 = ttk.Frame(self.diode_frame)
+        diode_row2.pack(fill=tk.X, pady=2)
+        ttk.Checkbutton(diode_row2, text="Schottky only", variable=self.diode_schottky_var).pack(
+            side=tk.LEFT, padx=8
+        )
+        ttk.Checkbutton(diode_row2, text="Zener only", variable=self.diode_zener_var).pack(
+            side=tk.LEFT, padx=8
+        )
+
+        self.led_frame = ttk.Frame(form)
+        ttk.Label(self.led_frame, text="Color (opt)").pack(side=tk.LEFT)
+        ttk.Entry(self.led_frame, textvariable=self.led_color_var, width=12).pack(
+            side=tk.LEFT, padx=4
+        )
+
         self.search_btn = ttk.Button(form, text="Search", command=self.start_search)
         self.search_btn.pack(anchor=tk.W, pady=6)
 
@@ -186,8 +253,8 @@ class PartsFinderDialog(tk.Tk):
             "mpn": "MPN",
             "mfr": "Manufacturer",
             "value": "Value",
-            "voltage": "Voltage",
-            "dielectric": "Dielectric/TCR",
+            "voltage": "Voltage/Current",
+            "dielectric": "Dielectric/TCR/DCR",
             "package": "Package",
             "stock": "Stock",
             "price": "Price",
@@ -359,16 +426,28 @@ class PartsFinderDialog(tk.Tk):
     def _show_kind_fields(self, kind: PartKind) -> None:
         self.cap_frame.pack_forget()
         self.res_frame.pack_forget()
+        self.ind_frame.pack_forget()
+        self.diode_frame.pack_forget()
+        self.led_frame.pack_forget()
         self.search_btn.pack_forget()
         if kind == PartKind.CAPACITOR:
             self.cap_frame.pack(fill=tk.X, pady=2)
         elif kind == PartKind.RESISTOR:
             self.res_frame.pack(fill=tk.X, pady=2)
+        elif kind == PartKind.INDUCTOR:
+            self.ind_frame.pack(fill=tk.X, pady=2)
+        elif kind == PartKind.DIODE:
+            self.diode_frame.pack(fill=tk.X, pady=2)
+        elif kind == PartKind.LED:
+            self.led_frame.pack(fill=tk.X, pady=2)
         self.search_btn.pack(anchor=tk.W, pady=6)
 
     def start_search(self) -> None:
         if self.symbol is None:
-            messagebox.showwarning("Search", "Load a capacitor or resistor from the clipboard first.")
+            messagebox.showwarning(
+                "Search",
+                "Load a capacitor, resistor, inductor, diode, or LED from the clipboard first.",
+            )
             return
         self._status.set("Searching…")
         self.tree.delete(*self.tree.get_children())
@@ -379,8 +458,15 @@ class PartsFinderDialog(tk.Tk):
 
         def worker() -> None:
             try:
-                if self.symbol and self.symbol.kind == PartKind.CAPACITOR:
+                kind = self.symbol.kind if self.symbol else None
+                if kind == PartKind.CAPACITOR:
                     results = self.searcher.search_capacitors(args)  # type: ignore[arg-type]
+                elif kind == PartKind.INDUCTOR:
+                    results = self.searcher.search_inductors(args)  # type: ignore[arg-type]
+                elif kind == PartKind.DIODE:
+                    results = self.searcher.search_diodes(args)  # type: ignore[arg-type]
+                elif kind == PartKind.LED:
+                    results = self.searcher.search_leds(args)  # type: ignore[arg-type]
                 else:
                     results = self.searcher.search_resistors(args)  # type: ignore[arg-type]
                 self.after(0, lambda: self._show_results(results))
@@ -389,11 +475,16 @@ class PartsFinderDialog(tk.Tk):
 
         threading.Thread(target=worker, daemon=True).start()
 
-    def _build_query(self) -> CapacitorQuery | ResistorQuery | None:
+    def _build_query(
+        self,
+    ) -> CapacitorQuery | ResistorQuery | InductorQuery | DiodeQuery | LedQuery | None:
         assert self.symbol is not None
         package = self.package_var.get().strip()
         if not package:
-            messagebox.showerror("Search", "Enter a minimum package size (e.g. 0402).")
+            messagebox.showerror(
+                "Search",
+                "Enter a package (e.g. 0402, SOD-123, SMA).",
+            )
             return None
         try:
             if self.symbol.kind == PartKind.CAPACITOR:
@@ -404,6 +495,35 @@ class PartsFinderDialog(tk.Tk):
                     package_min=package,
                     ceramic_only=self.ceramic_var.get(),
                     rf_high_q=self.rf_var.get(),
+                    hide_out_of_stock=self.hide_oos_var.get(),
+                )
+            if self.symbol.kind == PartKind.INDUCTOR:
+                henries = parse_inductance_henries(self.value_var.get())
+                max_dcr_raw = self.ind_max_dcr_var.get().strip()
+                return InductorQuery(
+                    inductance_henries=henries,
+                    package_min=package,
+                    min_current_a=float(self.ind_min_current_var.get() or "0"),
+                    max_dcr_ohms=float(max_dcr_raw) if max_dcr_raw else None,
+                    max_tolerance_percent=float(self.ind_max_tol_var.get()),
+                    smd_only=self.ind_smd_only_var.get(),
+                    hide_out_of_stock=self.hide_oos_var.get(),
+                )
+            if self.symbol.kind == PartKind.DIODE:
+                return DiodeQuery(
+                    package=package,
+                    keyword=self.value_var.get().strip(),
+                    min_reverse_voltage=float(self.diode_min_vr_var.get() or "0"),
+                    min_forward_current=float(self.diode_min_if_var.get() or "0"),
+                    schottky_only=self.diode_schottky_var.get(),
+                    zener_only=self.diode_zener_var.get(),
+                    hide_out_of_stock=self.hide_oos_var.get(),
+                )
+            if self.symbol.kind == PartKind.LED:
+                return LedQuery(
+                    package_min=package,
+                    keyword=self.value_var.get().strip(),
+                    color=self.led_color_var.get().strip(),
                     hide_out_of_stock=self.hide_oos_var.get(),
                 )
             ohms = parse_resistance_ohms(self.value_var.get())
@@ -439,6 +559,41 @@ class PartsFinderDialog(tk.Tk):
                     if p.tcr_ppm is None and not p.dielectric
                     else (f"±{p.tcr_ppm:g} ppm" if p.tcr_ppm is not None else (p.dielectric or ""))
                 )
+            elif p.kind == PartKind.INDUCTOR:
+                voltage = "unknown" if p.current_a is None else f"{p.current_a:g}A"
+                if p.dcr_ohms is None and p.tolerance_percent is None:
+                    dielectric = "unknown"
+                else:
+                    bits = []
+                    if p.dcr_ohms is not None:
+                        bits.append(f"{p.dcr_ohms:g}Ω")
+                    if p.tolerance_percent is not None:
+                        bits.append(f"±{p.tolerance_percent:g}%")
+                    dielectric = " ".join(bits)
+            elif p.kind == PartKind.DIODE:
+                voltage = "unknown" if p.voltage is None else f"{p.voltage:g}V"
+                bits = []
+                if p.current_a is not None:
+                    bits.append(f"{p.current_a:g}A")
+                if p.is_schottky:
+                    bits.append("Schottky")
+                elif p.is_zener:
+                    bits.append("Zener")
+                elif p.dielectric:
+                    bits.append(p.dielectric)
+                dielectric = " ".join(bits) if bits else "unknown"
+            elif p.kind == PartKind.LED:
+                voltage = (
+                    "unknown"
+                    if p.forward_voltage is None
+                    else f"{p.forward_voltage:g}V"
+                )
+                bits = []
+                if p.color:
+                    bits.append(p.color)
+                if p.wavelength_nm is not None:
+                    bits.append(f"{p.wavelength_nm:g}nm")
+                dielectric = " ".join(bits) if bits else "unknown"
             else:
                 voltage = "unknown" if p.voltage is None else f"{p.voltage:g}"
                 dielectric = p.dielectric or "unknown"

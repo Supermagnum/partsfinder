@@ -77,10 +77,10 @@ Override with `KICAD_PLUGINS_DIR` or `KICAD_VERSION` if needed.
 
 ## Workflow
 
-1. In the schematic editor, **select exactly one** capacitor or resistor (or one passive plus non-passives — the tool picks the single C/R).
+1. In the schematic editor, **select exactly one** capacitor, resistor, inductor, diode, or LED (or one passive plus non-passives — the tool picks the single C/R/L/D/LED).
 2. Press **Ctrl+C**. KiCad puts the symbol s-expression on the clipboard (original UUID included).
 3. Run **Partsfinder** from the toolbar (PCB editor on KiCad 10; schematic editor on KiCad 11+), or `python -m partsfinder`.
-4. Confirm Value, set filters (voltage, RF/high-Q, package size, hide out-of-stock, etc.), click **Search**.
+4. Confirm Value (electrical value, or MPN keyword for diodes/LEDs), set filters (voltage, RF/high-Q, current/DCR, package, color, hide out-of-stock, etc.), click **Search**.
 5. Select a row. Resolve the footprint if needed (**Choose from libraries…** uses your `fp-lib-table`).
 6. **Save the schematic in KiCad** before accepting.
 7. Click **Accept selected**. The tool writes only that symbol’s properties on disk.

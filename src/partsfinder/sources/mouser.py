@@ -9,13 +9,22 @@ from typing import Any, Callable
 import requests
 
 from partsfinder.cache import ResponseCache
-from partsfinder.models import CapacitorQuery, PartMatch, ResistorQuery
-from partsfinder.packages import normalize_package_code
+from partsfinder.models import (
+    CapacitorQuery,
+    DiodeQuery,
+    InductorQuery,
+    LedQuery,
+    PartMatch,
+    ResistorQuery,
+)
+from partsfinder.packages import normalize_diode_package, normalize_package_code
 from partsfinder.part_type import PartKind
 from partsfinder.values import (
     format_capacitance,
+    format_inductance,
     format_resistance,
     parse_capacitance_farads,
+    parse_inductance_henries,
     parse_resistance_ohms,
 )
 
@@ -160,6 +169,156 @@ def part_to_resistor(part: dict[str, Any]) -> PartMatch | None:
     )
 
 
+def _extract_inductance(text: str) -> float | None:
+    m = re.search(r"(\d+(?:\.\d+)?)\s*([fpnuµμmk])H\b", text, re.I)
+    if not m:
+        return None
+    try:
+        return parse_inductance_henries(f"{m.group(1)}{m.group(2)}H")
+    except ValueError:
+        return None
+
+
+def _parse_current_a(text: str) -> float | None:
+    m = re.search(r"(\d+(?:\.\d+)?)\s*(m)?A\b", text, re.I)
+    if not m:
+        return None
+    val = float(m.group(1))
+    return val * 1e-3 if m.group(2) else val
+
+
+def _extract_dcr_ohms(text: str) -> float | None:
+    m = re.search(r"(\d+(?:\.\d+)?)\s*(m)?Ω", text)
+    if not m:
+        m = re.search(r"(\d+(?:\.\d+)?)\s*(m)?(?:Ohm|Ohms)\b", text, re.I)
+    if not m:
+        return None
+    val = float(m.group(1))
+    return val * 1e-3 if m.group(2) else val
+
+
+def part_to_inductor(part: dict[str, Any]) -> PartMatch | None:
+    desc = str(part.get("Description") or "")
+    henries = _extract_inductance(desc)
+    if henries is None:
+        return None
+    pkg = normalize_package_code(_parse_package(desc) or part.get("Package") or "")
+    return PartMatch(
+        mpn=str(part.get("ManufacturerPartNumber") or ""),
+        manufacturer=str(part.get("Manufacturer") or ""),
+        value=henries,
+        kind=PartKind.INDUCTOR,
+        package=pkg,
+        stock=int(part["AvailabilityInStock"])
+        if str(part.get("AvailabilityInStock", "")).isdigit()
+        else None,
+        price=_price(part),
+        source="mouser",
+        datasheet_url=part.get("DataSheetUrl") or part.get("ProductDetailUrl"),
+        distributor_pn=str(part.get("MouserPartNumber") or "") or None,
+        tolerance_percent=_parse_tolerance_percent(desc),
+        current_a=_parse_current_a(desc),
+        dcr_ohms=_extract_dcr_ohms(desc),
+        description=desc,
+        raw=part,
+    )
+
+
+def part_to_diode(part: dict[str, Any]) -> PartMatch | None:
+    desc = str(part.get("Description") or "")
+    low = desc.lower()
+    if "led" in low and "diode" not in low:
+        return None
+    if not any(k in low for k in ("diode", "rectifier", "schottky", "zener", "tvs")):
+        # Still accept if package looks like a diode case.
+        pkg_hint = str(part.get("Package") or "")
+        if normalize_diode_package(pkg_hint) is None and not _parse_package(desc):
+            return None
+    pkg = normalize_diode_package(_parse_package(desc) or part.get("Package") or "")
+    if pkg is None:
+        pkg = normalize_package_code(_parse_package(desc) or part.get("Package") or "")
+    reverse_v = None
+    m = re.search(r"(\d+(?:\.\d+)?)\s*kV\b", desc, re.I)
+    if m:
+        reverse_v = float(m.group(1)) * 1e3
+    else:
+        volts = [float(v) for v in re.findall(r"(\d+(?:\.\d+)?)\s*V\b", desc)]
+        if volts:
+            reverse_v = max(volts)
+    return PartMatch(
+        mpn=str(part.get("ManufacturerPartNumber") or ""),
+        manufacturer=str(part.get("Manufacturer") or ""),
+        value=reverse_v or 0.0,
+        kind=PartKind.DIODE,
+        voltage=reverse_v,
+        package=pkg,
+        stock=int(part["AvailabilityInStock"])
+        if str(part.get("AvailabilityInStock", "")).isdigit()
+        else None,
+        price=_price(part),
+        source="mouser",
+        datasheet_url=part.get("DataSheetUrl") or part.get("ProductDetailUrl"),
+        distributor_pn=str(part.get("MouserPartNumber") or "") or None,
+        current_a=_parse_current_a(desc),
+        forward_voltage=_parse_voltage(desc),
+        is_schottky="schottky" in low,
+        is_zener="zener" in low,
+        description=desc,
+        raw=part,
+    )
+
+
+def part_to_led(part: dict[str, Any]) -> PartMatch | None:
+    desc = str(part.get("Description") or "")
+    low = desc.lower()
+    if "led" not in low and "light emitting" not in low:
+        return None
+    pkg = normalize_package_code(_parse_package(desc) or part.get("Package") or "")
+    color = None
+    for name in (
+        "red",
+        "green",
+        "blue",
+        "yellow",
+        "orange",
+        "white",
+        "amber",
+        "cyan",
+        "pink",
+        "violet",
+        "uv",
+        "ir",
+    ):
+        if re.search(rf"\b{name}\b", low):
+            color = name
+            break
+    wavelength = None
+    m = re.search(r"(\d+(?:\.\d+)?)\s*nm\b", desc, re.I)
+    if m:
+        wavelength = float(m.group(1))
+    return PartMatch(
+        mpn=str(part.get("ManufacturerPartNumber") or ""),
+        manufacturer=str(part.get("Manufacturer") or ""),
+        value=wavelength or 0.0,
+        kind=PartKind.LED,
+        voltage=_parse_voltage(desc),
+        package=pkg,
+        stock=int(part["AvailabilityInStock"])
+        if str(part.get("AvailabilityInStock", "")).isdigit()
+        else None,
+        price=_price(part),
+        source="mouser",
+        datasheet_url=part.get("DataSheetUrl") or part.get("ProductDetailUrl"),
+        distributor_pn=str(part.get("MouserPartNumber") or "") or None,
+        current_a=_parse_current_a(desc),
+        forward_voltage=_parse_voltage(desc),
+        color=color,
+        wavelength_nm=wavelength,
+        description=desc,
+        raw=part,
+    )
+
+
 def _price(part: dict[str, Any]) -> float | None:
     breaks = part.get("PriceBreaks") or []
     if breaks:
@@ -251,6 +410,51 @@ class MouserClient:
         out: list[PartMatch] = []
         for part in self._search(kw):
             m = part_to_resistor(part)
+            if m is not None:
+                out.append(m)
+        return out
+
+    def search_inductors(self, query: InductorQuery) -> list[PartMatch]:
+        if not self.enabled:
+            return []
+        kw = f"{format_inductance(query.inductance_henries)} {query.package_min} inductor"
+        out: list[PartMatch] = []
+        for part in self._search(kw):
+            m = part_to_inductor(part)
+            if m is not None:
+                out.append(m)
+        return out
+
+    def search_diodes(self, query: DiodeQuery) -> list[PartMatch]:
+        if not self.enabled:
+            return []
+        bits = ["diode", query.package]
+        if query.keyword.strip():
+            bits.insert(0, query.keyword.strip())
+        if query.schottky_only:
+            bits.append("schottky")
+        if query.zener_only:
+            bits.append("zener")
+        kw = " ".join(bits)
+        out: list[PartMatch] = []
+        for part in self._search(kw):
+            m = part_to_diode(part)
+            if m is not None:
+                out.append(m)
+        return out
+
+    def search_leds(self, query: LedQuery) -> list[PartMatch]:
+        if not self.enabled:
+            return []
+        bits = ["LED", query.package_min]
+        if query.keyword.strip():
+            bits.insert(0, query.keyword.strip())
+        if query.color.strip():
+            bits.append(query.color.strip())
+        kw = " ".join(bits)
+        out: list[PartMatch] = []
+        for part in self._search(kw):
+            m = part_to_led(part)
             if m is not None:
                 out.append(m)
         return out

@@ -35,14 +35,47 @@ class FootprintMapping:
     searched_names: tuple[str, ...]
 
 
+# Named diode cases -> KiCad Diode_SMD footprint (never invent unlisted cases).
+_DIODE_CASE_FOOTPRINTS: dict[str, str] = {
+    "SOD-123": "Diode_SMD:D_SOD-123",
+    "SOD-123F": "Diode_SMD:D_SOD-123F",
+    "SOD-123FL": "Diode_SMD:D_SOD-123F",
+    "SOD-323": "Diode_SMD:D_SOD-323",
+    "SOD-323F": "Diode_SMD:D_SOD-323F",
+    "SOD-523": "Diode_SMD:D_SOD-523",
+    "SOD-882": "Diode_SMD:D_SOD-882",
+    "SOD-923": "Diode_SMD:D_SOD-923",
+    "SMA": "Diode_SMD:D_SMA",
+    "SMB": "Diode_SMD:D_SMB",
+    "SMC": "Diode_SMD:D_SMC",
+}
+
+
 def _expected_lib_id(kind: PartKind, package: str) -> str | None:
-    metric = _METRIC_SUFFIX.get(package)
+    from partsfinder.packages import normalize_diode_package, normalize_package_code
+
+    if kind == PartKind.DIODE:
+        case = normalize_diode_package(package) or package.strip().upper()
+        if case in _DIODE_CASE_FOOTPRINTS:
+            return _DIODE_CASE_FOOTPRINTS[case]
+        eia = normalize_package_code(package)
+        metric = _METRIC_SUFFIX.get(eia or "")
+        if eia and metric:
+            return f"Diode_SMD:D_{eia}_{metric}Metric"
+        return None
+
+    eia = normalize_package_code(package) or package
+    metric = _METRIC_SUFFIX.get(eia)
     if metric is None:
         return None
     if kind == PartKind.CAPACITOR:
-        return f"Capacitor_SMD:C_{package}_{metric}Metric"
+        return f"Capacitor_SMD:C_{eia}_{metric}Metric"
     if kind == PartKind.RESISTOR:
-        return f"Resistor_SMD:R_{package}_{metric}Metric"
+        return f"Resistor_SMD:R_{eia}_{metric}Metric"
+    if kind == PartKind.INDUCTOR:
+        return f"Inductor_SMD:L_{eia}_{metric}Metric"
+    if kind == PartKind.LED:
+        return f"LED_SMD:LED_{eia}_{metric}Metric"
     return None
 
 

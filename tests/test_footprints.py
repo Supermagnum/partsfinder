@@ -21,6 +21,26 @@ def test_standard_resistor_0603_via_fp_lib_table():
     assert m.lib_id == "Resistor_SMD:R_0603_1608Metric"
 
 
+def test_standard_inductor_0805_via_fp_lib_table():
+    m = find_smd_footprint(PartKind.INDUCTOR, "0805")
+    assert m.lib_id == "Inductor_SMD:L_0805_2012Metric"
+
+
+def test_standard_diode_sma_via_fp_lib_table():
+    m = find_smd_footprint(PartKind.DIODE, "SMA")
+    assert m.lib_id == "Diode_SMD:D_SMA"
+
+
+def test_standard_diode_sod123_via_fp_lib_table():
+    m = find_smd_footprint(PartKind.DIODE, "SOD-123")
+    assert m.lib_id == "Diode_SMD:D_SOD-123"
+
+
+def test_standard_led_0603_via_fp_lib_table():
+    m = find_smd_footprint(PartKind.LED, "0603")
+    assert m.lib_id == "LED_SMD:LED_0603_1608Metric"
+
+
 def test_1111_not_invented():
     m = find_smd_footprint(PartKind.CAPACITOR, "1111")
     assert m.lib_id is None
