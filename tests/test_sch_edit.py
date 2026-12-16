@@ -16,23 +16,18 @@ from partsfinder.writeback import fields_from_part, write_part_to_symbol
 
 ROOT = Path(__file__).resolve().parents[1]
 # Read-only source; every test copies into tmp_path and never writes back here.
-REAL_SCH = Path(
-    "/mnt/2e9a1e9f-2097-408c-ab9a-a01b32f11d28/github-projects/SDR-repeater"
-    "/PCB/sdr-repeater/sdr-repeater.kicad_sch"
-)
+SOURCE_SCH = ROOT / "tests" / "fixtures" / "sch_edit_c7.kicad_sch"
 UUID = "8dcac252-27dc-46ce-b90a-9ebb8e21d658"
 FIXTURE = ROOT / "tests" / "fixtures" / "clipboard_c7_33pf.sexpr"
 
 
 @pytest.fixture
 def project_copy(tmp_path: Path) -> Path:
-    """Fresh copy of a pristine schematic for each test (never the live project)."""
-    if not REAL_SCH.is_file():
-        pytest.skip("pristine schematic source not available")
+    """Fresh copy of a pristine schematic for each test (never the fixture itself)."""
     dest_dir = tmp_path / "proj"
     dest_dir.mkdir()
     sch = dest_dir / "sdr-repeater.kicad_sch"
-    sch.write_bytes(REAL_SCH.read_bytes())
+    sch.write_bytes(SOURCE_SCH.read_bytes())
     (dest_dir / "sdr-repeater.kicad_pro").write_text("{}\n", encoding="utf-8")
     return dest_dir
 
