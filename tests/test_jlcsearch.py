@@ -106,11 +106,21 @@ def test_digikey_fixture_maps_and_filters():
         rf_high_q=True,
     )
     parts = dk.search_capacitors(query)
+    assert all(p.is_ceramic for p in parts)
+    grm = next(p for p in parts if p.mpn == "GRM1555C1H100JA01D")
+    assert grm.manufacturer == "Murata Electronics"
+    assert grm.description == "CAP CER 10PF 50V C0G/NP0 0402"
+    assert grm.distributor_pn == "490-3261-1-ND"
+    assert grm.datasheet_url == "https://www.digikey.com/example/grm.pdf"
+    assert grm.voltage == 50
+    assert grm.dielectric == "C0G, NP0"
+    assert grm.package == "0402"
     filtered = filter_capacitors(parts, query)
     ranked = rank_parts(filtered, package_min="0402", rf_high_q=True)
     assert ranked
     assert ranked[0].is_rf_high_q
     assert ranked[0].mpn.startswith("ATC")
+    assert ranked[0].datasheet_url == "https://www.digikey.com/example/atc"
 
 
 def test_mouser_fixture_maps_resistors():

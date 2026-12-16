@@ -1,0 +1,49 @@
+{
+  "Products": [
+    {
+      "ManufacturerProductNumber": "LBR2012T100K",
+      "Manufacturer": {"Id": 587, "Name": "Taiyo Yuden"},
+      "Description": {
+        "ProductDescription": "FIXED IND 10UH 150MA 360 MOHM",
+        "DetailedDescription": "10 µH Semi-Shielded Wirewound Inductor 150 mA 360mOhm 0805 (2012 Metric)"
+      },
+      "QuantityAvailable": 596702,
+      "UnitPrice": 0.1,
+      "ProductUrl": "https://www.digikey.com/en/products/detail/taiyo-yuden/LBR2012T100K/1788937",
+      "DatasheetUrl": "//mm.digikey.com/Volume0/opasdata/d220001/medias/docus/610/LBR2012T100K_SS.pdf",
+      "ProductVariations": [
+        {"DigiKeyProductNumber": "587-2045-2-ND", "PackageType": {"Id": 1, "Name": "Tape & Reel (TR)"}, "MinimumOrderQuantity": 3000},
+        {"DigiKeyProductNumber": "587-2045-1-ND", "PackageType": {"Id": 2, "Name": "Cut Tape (CT)"}, "MinimumOrderQuantity": 1}
+      ],
+      "Parameters": [
+        {"ParameterId": 2087, "ParameterText": "Inductance", "ParameterType": "UnitOfMeasure", "ValueId": "10 µH", "ValueText": "10 µH"},
+        {"ParameterId": 3, "ParameterText": "Tolerance", "ParameterType": "String", "ValueId": "1340", "ValueText": "±10%"},
+        {"ParameterId": 2088, "ParameterText": "Current Rating (Amps)", "ParameterType": "UnitOfMeasure", "ValueId": "150 mA", "ValueText": "150 mA"},
+        {"ParameterId": 1219, "ParameterText": "Current - Saturation (Isat)", "ParameterType": "String", "ValueId": "1", "ValueText": "-"},
+        {"ParameterId": 314, "ParameterText": "DC Resistance (DCR)", "ParameterType": "String", "ValueId": "195805", "ValueText": "360mOhm"},
+        {"ParameterId": 16, "ParameterText": "Package / Case", "ParameterType": "String", "ValueId": "39329", "ValueText": "0805 (2012 Metric)"}
+      ]
+    },
+    {
+      "ManufacturerProductNumber": "MI0805K400R-10",
+      "Manufacturer": {"Id": 240, "Name": "Laird-Signal Integrity Products"},
+      "Description": {
+        "ProductDescription": "FERRITE BEAD 40 OHM 0805 1LN",
+        "DetailedDescription": "40 Ohms @ 100 MHz 1 Power, Signal Line Ferrite Bead 0805 (2012 Metric) 2A 50mOhm"
+      },
+      "QuantityAvailable": 712522,
+      "UnitPrice": 0.1,
+      "ProductUrl": "https://www.digikey.com/en/products/detail/laird-signal-integrity-products/MI0805K400R-10/806627",
+      "DatasheetUrl": "https://www.laird.com/document/datasheet/mi0805k400r-10-datasheet",
+      "ProductVariations": [
+        {"DigiKeyProductNumber": "240-2389-2-ND", "PackageType": {"Id": 1, "Name": "Tape & Reel (TR)"}, "MinimumOrderQuantity": 4000}
+      ],
+      "Parameters": [
+        {"ParameterId": 2280, "ParameterText": "Impedance @ Frequency", "ParameterType": "CoupledUnitOfMeasure", "ValueId": "40 Ohms @ 100 MHz", "ValueText": "40 Ohms @ 100 MHz"},
+        {"ParameterId": 1923, "ParameterText": "Current Rating (Max)", "ParameterType": "String", "ValueId": "167594", "ValueText": "2A"},
+        {"ParameterId": 1924, "ParameterText": "DC Resistance (DCR) (Max)", "ParameterType": "String", "ValueId": "238333", "ValueText": "50mOhm"},
+        {"ParameterId": 16, "ParameterText": "Package / Case", "ParameterType": "String", "ValueId": "39329", "ValueText": "0805 (2012 Metric)"}
+      ]
+    }
+  ]
+}

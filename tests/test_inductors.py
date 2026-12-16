@@ -8,7 +8,7 @@ from partsfinder.models import InductorQuery, PartMatch
 from partsfinder.part_type import PartKind
 from partsfinder.ranking import filter_inductors, rank_parts
 from partsfinder.search import PartSearch
-from partsfinder.sources.digikey import DigiKeyClient
+from partsfinder.sources.digikey import DigiKeyClient, _param_map, product_to_inductor
 from partsfinder.sources.jlcsearch import JlcSearchClient, inductor_from_row
 from partsfinder.sources.mouser import MouserClient
 
@@ -30,6 +30,50 @@ def test_inductor_from_row_parses_description():
     assert part.dcr_ohms == pytest.approx(1.15)
     assert part.tolerance_percent == pytest.approx(10.0)
     assert part.distributor_pn == "C479906"
+
+
+def test_digikey_v4_parameters_parse():
+    products = _fixture("digikey_v4_inductor_search.json")["Products"]
+    bead = next(p for p in products if p["ManufacturerProductNumber"] == "MI0805K400R-10")
+    params = _param_map(bead)
+    assert params["Impedance @ Frequency"] == "40 Ohms @ 100 MHz"
+    assert params["DC Resistance (DCR) (Max)"] == "50mOhm"
+    assert params["Current Rating (Max)"] == "2A"
+    # Ferrite beads have no Inductance parameter and are not inductor matches.
+    assert product_to_inductor(bead) is None
+
+
+def test_digikey_v4_inductor_search_maps_fields():
+    payload = _fixture("digikey_v4_inductor_search.json")
+
+    def poster(url, body, headers):
+        return payload
+
+    dk = DigiKeyClient("id", "secret", poster=poster)
+    query = InductorQuery(
+        inductance_henries=1e-5,
+        package_min="0805",
+        min_current_a=0.1,
+        max_dcr_ohms=0.5,
+        hide_out_of_stock=False,
+    )
+    parts = dk.search_inductors(query)
+    assert [p.mpn for p in parts] == ["LBR2012T100K"]
+    part = parts[0]
+    assert part.manufacturer == "Taiyo Yuden"
+    assert part.description == "FIXED IND 10UH 150MA 360 MOHM"
+    assert part.value == pytest.approx(1e-5)
+    assert part.package == "0805"
+    assert part.current_a == pytest.approx(0.15)
+    assert part.dcr_ohms == pytest.approx(0.36)
+    assert part.tolerance_percent == pytest.approx(10.0)
+    assert part.stock == 596702
+    assert part.price == pytest.approx(0.1)
+    assert part.distributor_pn == "587-2045-1-ND"
+    assert part.datasheet_url == (
+        "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/610/LBR2012T100K_SS.pdf"
+    )
+    assert filter_inductors(parts, query) == parts
 
 
 def test_jlc_inductor_search_via_api_search_fallback():

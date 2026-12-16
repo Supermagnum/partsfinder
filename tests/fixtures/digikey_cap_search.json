@@ -2,52 +2,68 @@
   "Products": [
     {
       "ManufacturerProductNumber": "GRM1555C1H100JA01D",
-      "DigiKeyPartNumber": "490-3261-1-ND",
-      "Manufacturer": {"Name": "Murata Electronics"},
-      "ProductDescription": "CAP CER 10PF 50V C0G/NP0 0402",
+      "Manufacturer": {"Id": 490, "Name": "Murata Electronics"},
+      "Description": {
+        "ProductDescription": "CAP CER 10PF 50V C0G/NP0 0402",
+        "DetailedDescription": "10 pF ±5% 50V Ceramic Capacitor C0G, NP0 0402 (1005 Metric)"
+      },
       "QuantityAvailable": 120000,
       "UnitPrice": 0.01,
       "ProductUrl": "https://www.digikey.com/example/grm",
       "DatasheetUrl": "https://www.digikey.com/example/grm.pdf",
+      "ProductVariations": [
+        {"DigiKeyProductNumber": "490-3261-1-ND", "PackageType": {"Id": 2, "Name": "Cut Tape (CT)"}}
+      ],
+      "Category": {"CategoryId": 3, "Name": "Capacitors", "ChildCategories": [{"CategoryId": 60, "Name": "Ceramic Capacitors", "ChildCategories": []}]},
       "Parameters": [
-        {"Parameter": "Capacitance", "Value": "10 pF"},
-        {"Parameter": "Voltage - Rated", "Value": "50V"},
-        {"Parameter": "Temperature Coefficient", "Value": "C0G, NP0"},
-        {"Parameter": "Package / Case", "Value": "0402 (1005 Metric)"},
-        {"Parameter": "Applications", "Value": "General Purpose"},
-        {"Parameter": "Capacitor Type", "Value": "Ceramic"}
+        {"ParameterId": 2049, "ParameterText": "Capacitance", "ParameterType": "UnitOfMeasure", "ValueId": "10 pF", "ValueText": "10 pF"},
+        {"ParameterId": 14, "ParameterText": "Voltage - Rated", "ParameterType": "String", "ValueId": "238738", "ValueText": "50V"},
+        {"ParameterId": 17, "ParameterText": "Temperature Coefficient", "ParameterType": "String", "ValueId": "324183", "ValueText": "C0G, NP0"},
+        {"ParameterId": 405, "ParameterText": "Applications", "ParameterType": "String", "ValueId": "350483", "ValueText": "General Purpose"},
+        {"ParameterId": 16, "ParameterText": "Package / Case", "ParameterType": "String", "ValueId": "39158", "ValueText": "0402 (1005 Metric)"}
       ]
     },
     {
       "ManufacturerProductNumber": "ATC100A100JW150XT",
-      "DigiKeyPartNumber": "ATC-RF-ND",
-      "Manufacturer": {"Name": "American Technical Ceramics"},
-      "ProductDescription": "CAP CER 10PF 150V C0G/NP0 0402 RF",
+      "Manufacturer": {"Id": 1284, "Name": "American Technical Ceramics"},
+      "Description": {
+        "ProductDescription": "CAP CER 10PF 150V C0G/NP0 0402 RF",
+        "DetailedDescription": "10 pF ±5% 150V Ceramic Capacitor C0G, NP0 0402"
+      },
       "QuantityAvailable": 850,
       "UnitPrice": 1.25,
       "ProductUrl": "https://www.digikey.com/example/atc",
+      "DatasheetUrl": "",
+      "ProductVariations": [
+        {"DigiKeyProductNumber": "ATC-RF-ND", "PackageType": {"Id": 2, "Name": "Cut Tape (CT)"}}
+      ],
+      "Category": {"CategoryId": 3, "Name": "Capacitors", "ChildCategories": [{"CategoryId": 60, "Name": "Ceramic Capacitors", "ChildCategories": []}]},
       "Parameters": [
-        {"Parameter": "Capacitance", "Value": "10pF"},
-        {"Parameter": "Voltage - Rated", "Value": "150V"},
-        {"Parameter": "Temperature Coefficient", "Value": "C0G, NP0"},
-        {"Parameter": "Package / Case", "Value": "0402"},
-        {"Parameter": "Applications", "Value": "RF, Microwave"},
-        {"Parameter": "Capacitor Type", "Value": "Ceramic"}
+        {"ParameterId": 2049, "ParameterText": "Capacitance", "ParameterType": "UnitOfMeasure", "ValueId": "10 pF", "ValueText": "10pF"},
+        {"ParameterId": 14, "ParameterText": "Voltage - Rated", "ParameterType": "String", "ValueId": "238740", "ValueText": "150V"},
+        {"ParameterId": 17, "ParameterText": "Temperature Coefficient", "ParameterType": "String", "ValueId": "324183", "ValueText": "C0G, NP0"},
+        {"ParameterId": 405, "ParameterText": "Applications", "ParameterType": "String", "ValueId": "350490", "ValueText": "RF, Microwave"},
+        {"ParameterId": 16, "ParameterText": "Package / Case", "ParameterType": "String", "ValueId": "39157", "ValueText": "0402"}
       ]
     },
     {
       "ManufacturerProductNumber": "CL05A104KA5NNNC",
-      "DigiKeyPartNumber": "1276-1000-1-ND",
-      "Manufacturer": {"Name": "Samsung Electro-Mechanics"},
-      "ProductDescription": "CAP CER 0.1UF 25V X5R 0402",
+      "Manufacturer": {"Id": 1276, "Name": "Samsung Electro-Mechanics"},
+      "Description": {
+        "ProductDescription": "CAP CER 0.1UF 25V X5R 0402",
+        "DetailedDescription": "0.1 µF ±10% 25V Ceramic Capacitor X5R 0402 (1005 Metric)"
+      },
       "QuantityAvailable": 50000,
       "UnitPrice": 0.02,
+      "ProductVariations": [
+        {"DigiKeyProductNumber": "1276-1000-1-ND", "PackageType": {"Id": 2, "Name": "Cut Tape (CT)"}}
+      ],
+      "Category": {"CategoryId": 3, "Name": "Capacitors", "ChildCategories": [{"CategoryId": 60, "Name": "Ceramic Capacitors", "ChildCategories": []}]},
       "Parameters": [
-        {"Parameter": "Capacitance", "Value": "0.1 µF"},
-        {"Parameter": "Voltage - Rated", "Value": "25V"},
-        {"Parameter": "Temperature Coefficient", "Value": "X5R"},
-        {"Parameter": "Package / Case", "Value": "0402"},
-        {"Parameter": "Capacitor Type", "Value": "Ceramic"}
+        {"ParameterId": 2049, "ParameterText": "Capacitance", "ParameterType": "UnitOfMeasure", "ValueId": "0.1 µF", "ValueText": "0.1 µF"},
+        {"ParameterId": 14, "ParameterText": "Voltage - Rated", "ParameterType": "String", "ValueId": "238734", "ValueText": "25V"},
+        {"ParameterId": 17, "ParameterText": "Temperature Coefficient", "ParameterType": "String", "ValueId": "324187", "ValueText": "X5R"},
+        {"ParameterId": 16, "ParameterText": "Package / Case", "ParameterType": "String", "ValueId": "39157", "ValueText": "0402"}
       ]
     }
   ]

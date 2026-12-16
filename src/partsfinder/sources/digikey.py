@@ -30,12 +30,74 @@ JsonPoster = Callable[[str, dict[str, Any], dict[str, str]], dict[str, Any]]
 
 def _param_map(product: dict[str, Any]) -> dict[str, str]:
     out: dict[str, str] = {}
-    for p in product.get("Parameters") or product.get("parameters") or []:
-        name = p.get("Parameter") or p.get("parameter") or p.get("Name") or ""
-        value = p.get("Value") or p.get("value") or ""
+    for p in product.get("Parameters") or []:
+        name = p.get("ParameterText") or ""
         if name:
-            out[str(name)] = str(value)
+            out[str(name)] = str(p.get("ValueText") or "")
     return out
+
+
+def _description(product: dict[str, Any]) -> str:
+    desc = product.get("Description")
+    if isinstance(desc, dict):
+        return str(desc.get("ProductDescription") or "")
+    return ""
+
+
+def _category_names(product: dict[str, Any]) -> str:
+    """Category path as lower-case text, e.g. 'capacitors ceramic capacitors'."""
+    names: list[str] = []
+    stack = [product.get("Category") or {}]
+    while stack:
+        cat = stack.pop()
+        if cat.get("Name"):
+            names.append(str(cat["Name"]))
+        stack.extend(cat.get("ChildCategories") or [])
+    return " ".join(names).lower()
+
+
+def _manufacturer(product: dict[str, Any]) -> str:
+    man = product.get("Manufacturer")
+    if isinstance(man, dict):
+        return str(man.get("Name") or "")
+    return ""
+
+
+def _stock(product: dict[str, Any]) -> int | None:
+    stock = product.get("QuantityAvailable")
+    return int(stock) if stock is not None else None
+
+
+def _unit_price(product: dict[str, Any]) -> float | None:
+    pricing = product.get("UnitPrice")
+    if pricing is None:
+        return None
+    try:
+        return float(pricing)
+    except (TypeError, ValueError):
+        return None
+
+
+def _digikey_pn(product: dict[str, Any]) -> str | None:
+    """DigiKey part number of the packaging with the lowest minimum order quantity.
+
+    v4 lists one part number per packaging variation; UnitPrice is the quantity-1
+    price, so cut tape is preferred over full reels.
+    """
+    variations = [
+        v for v in product.get("ProductVariations") or [] if v.get("DigiKeyProductNumber")
+    ]
+    if not variations:
+        return None
+    best = min(variations, key=lambda v: v.get("MinimumOrderQuantity") or float("inf"))
+    return str(best["DigiKeyProductNumber"])
+
+
+def _datasheet_url(product: dict[str, Any]) -> str | None:
+    url = str(product.get("DatasheetUrl") or "")
+    if url.startswith("//"):
+        url = "https:" + url
+    return url or product.get("ProductUrl")
 
 
 def _parse_voltage(text: str | None) -> float | None:
@@ -90,49 +152,24 @@ def product_to_capacitor(product: dict[str, Any]) -> PartMatch | None:
     except ValueError:
         return None
     pkg = normalize_package_code(params.get("Package / Case") or params.get("Case Code (Imperial)"))
-    desc = str(product.get("ProductDescription") or product.get("Description") or "")
+    desc = _description(product)
     apps = params.get("Applications") or ""
     dielectric = params.get("Temperature Coefficient") or params.get("Dielectric Material")
-    mpn = str(product.get("ManufacturerProductNumber") or product.get("ManufacturerPartNumber") or "")
-    mfr = ""
-    man = product.get("Manufacturer")
-    if isinstance(man, dict):
-        mfr = str(man.get("Name") or man.get("name") or "")
-    elif isinstance(man, str):
-        mfr = man
-    stock = product.get("QuantityAvailable")
-    if stock is None:
-        stock = product.get("quantityAvailable")
-    unit_price = None
-    pricing = product.get("UnitPrice") or product.get("unitPrice")
-    if pricing is not None:
-        try:
-            unit_price = float(pricing)
-        except (TypeError, ValueError):
-            unit_price = None
-    dkpn = str(product.get("DigiKeyPartNumber") or product.get("digiKeyPartNumber") or "") or None
-    datasheet = None
-    for d in product.get("DatasheetUrl", []) if isinstance(product.get("DatasheetUrl"), list) else []:
-        datasheet = d
-        break
-    if not datasheet:
-        datasheet = product.get("DatasheetUrl") if isinstance(product.get("DatasheetUrl"), str) else None
-        datasheet = datasheet or product.get("ProductUrl")
-    is_ceramic = "ceramic" in desc.lower() or "ceramic" in (params.get("Capacitor Type") or "").lower()
+    is_ceramic = "ceramic" in desc.lower() or "ceramic" in _category_names(product)
     is_rf = any(k in (apps + " " + desc).lower() for k in ("rf", "high q", "high-q", "microwave"))
     return PartMatch(
-        mpn=mpn,
-        manufacturer=mfr,
+        mpn=str(product.get("ManufacturerProductNumber") or ""),
+        manufacturer=_manufacturer(product),
         value=cap,
         kind=PartKind.CAPACITOR,
         voltage=_parse_voltage(params.get("Voltage - Rated")),
         dielectric=dielectric,
         package=pkg,
-        stock=int(stock) if stock is not None else None,
-        price=unit_price,
+        stock=_stock(product),
+        price=_unit_price(product),
         source="digikey",
-        datasheet_url=str(datasheet) if datasheet else None,
-        distributor_pn=dkpn,
+        datasheet_url=_datasheet_url(product),
+        distributor_pn=_digikey_pn(product),
         is_rf_high_q=is_rf,
         is_ceramic=is_ceramic,
         description=desc,
@@ -154,28 +191,13 @@ def _parse_current_a(text: str | None) -> float | None:
 
 def product_to_diode(product: dict[str, Any]) -> PartMatch | None:
     params = _param_map(product)
-    desc = str(product.get("ProductDescription") or product.get("Description") or "")
+    desc = _description(product)
     blob = " ".join([desc, " ".join(params.values())]).lower()
     if "led" in blob and "diode" not in blob and "rectifier" not in blob:
         return None
     pkg = normalize_diode_package(
         params.get("Package / Case") or params.get("Supplier Device Package") or ""
     )
-    mpn = str(product.get("ManufacturerProductNumber") or product.get("ManufacturerPartNumber") or "")
-    mfr = ""
-    man = product.get("Manufacturer")
-    if isinstance(man, dict):
-        mfr = str(man.get("Name") or "")
-    elif isinstance(man, str):
-        mfr = man
-    stock = product.get("QuantityAvailable")
-    unit_price = None
-    pricing = product.get("UnitPrice")
-    if pricing is not None:
-        try:
-            unit_price = float(pricing)
-        except (TypeError, ValueError):
-            unit_price = None
     reverse_v = _parse_voltage(
         params.get("Voltage - DC Reverse (Vr) (Max)")
         or params.get("Voltage - Zener (Nom) (Vz)")
@@ -190,17 +212,17 @@ def product_to_diode(product: dict[str, Any]) -> PartMatch | None:
     is_schottky = "schottky" in blob
     is_zener = "zener" in blob
     return PartMatch(
-        mpn=mpn,
-        manufacturer=mfr,
+        mpn=str(product.get("ManufacturerProductNumber") or ""),
+        manufacturer=_manufacturer(product),
         value=reverse_v or 0.0,
         kind=PartKind.DIODE,
         voltage=reverse_v,
         package=pkg,
-        stock=int(stock) if stock is not None else None,
-        price=unit_price,
+        stock=_stock(product),
+        price=_unit_price(product),
         source="digikey",
-        datasheet_url=product.get("ProductUrl"),
-        distributor_pn=str(product.get("DigiKeyPartNumber") or "") or None,
+        datasheet_url=_datasheet_url(product),
+        distributor_pn=_digikey_pn(product),
         current_a=forward_i,
         forward_voltage=forward_v,
         is_schottky=is_schottky,
@@ -212,26 +234,11 @@ def product_to_diode(product: dict[str, Any]) -> PartMatch | None:
 
 def product_to_led(product: dict[str, Any]) -> PartMatch | None:
     params = _param_map(product)
-    desc = str(product.get("ProductDescription") or product.get("Description") or "")
+    desc = _description(product)
     blob = (desc + " " + " ".join(params.values())).lower()
     if "led" not in blob and "light emitting" not in blob:
         return None
     pkg = normalize_package_code(params.get("Package / Case") or params.get("Supplier Device Package"))
-    mpn = str(product.get("ManufacturerProductNumber") or product.get("ManufacturerPartNumber") or "")
-    mfr = ""
-    man = product.get("Manufacturer")
-    if isinstance(man, dict):
-        mfr = str(man.get("Name") or "")
-    elif isinstance(man, str):
-        mfr = man
-    stock = product.get("QuantityAvailable")
-    unit_price = None
-    pricing = product.get("UnitPrice")
-    if pricing is not None:
-        try:
-            unit_price = float(pricing)
-        except (TypeError, ValueError):
-            unit_price = None
     color = params.get("Color") or params.get("Millicandela Rating")
     color_s = str(color).strip().lower() if color and "mcd" not in str(color).lower() else None
     wavelength = None
@@ -245,17 +252,17 @@ def product_to_led(product: dict[str, Any]) -> PartMatch | None:
     forward_v = _parse_voltage(params.get("Voltage - Forward (Vf) (Typ)"))
     forward_i = _parse_current_a(params.get("Current - Test") or params.get("Current - Max"))
     return PartMatch(
-        mpn=mpn,
-        manufacturer=mfr,
+        mpn=str(product.get("ManufacturerProductNumber") or ""),
+        manufacturer=_manufacturer(product),
         value=wavelength or 0.0,
         kind=PartKind.LED,
         voltage=forward_v,
         package=pkg,
-        stock=int(stock) if stock is not None else None,
-        price=unit_price,
+        stock=_stock(product),
+        price=_unit_price(product),
         source="digikey",
-        datasheet_url=product.get("ProductUrl"),
-        distributor_pn=str(product.get("DigiKeyPartNumber") or "") or None,
+        datasheet_url=_datasheet_url(product),
+        distributor_pn=_digikey_pn(product),
         current_a=forward_i,
         forward_voltage=forward_v,
         color=color_s,
@@ -275,25 +282,10 @@ def product_to_inductor(product: dict[str, Any]) -> PartMatch | None:
     except ValueError:
         return None
     pkg = normalize_package_code(params.get("Package / Case") or params.get("Case Code (Imperial)"))
-    desc = str(product.get("ProductDescription") or product.get("Description") or "")
-    mpn = str(product.get("ManufacturerProductNumber") or product.get("ManufacturerPartNumber") or "")
-    mfr = ""
-    man = product.get("Manufacturer")
-    if isinstance(man, dict):
-        mfr = str(man.get("Name") or "")
-    elif isinstance(man, str):
-        mfr = man
-    stock = product.get("QuantityAvailable")
-    unit_price = None
-    pricing = product.get("UnitPrice")
-    if pricing is not None:
-        try:
-            unit_price = float(pricing)
-        except (TypeError, ValueError):
-            unit_price = None
-    dkpn = str(product.get("DigiKeyPartNumber") or "") or None
+    desc = _description(product)
     current = None
     for key in (
+        "Current Rating (Amps)",
         "Current Rating",
         "Current Rating - DC",
         "Current - Saturation (Isat)",
@@ -312,16 +304,16 @@ def product_to_inductor(product: dict[str, Any]) -> PartMatch | None:
         except ValueError:
             dcr = None
     return PartMatch(
-        mpn=mpn,
-        manufacturer=mfr,
+        mpn=str(product.get("ManufacturerProductNumber") or ""),
+        manufacturer=_manufacturer(product),
         value=henries,
         kind=PartKind.INDUCTOR,
         package=pkg,
-        stock=int(stock) if stock is not None else None,
-        price=unit_price,
+        stock=_stock(product),
+        price=_unit_price(product),
         source="digikey",
-        datasheet_url=product.get("ProductUrl"),
-        distributor_pn=dkpn,
+        datasheet_url=_datasheet_url(product),
+        distributor_pn=_digikey_pn(product),
         tolerance_percent=_parse_tolerance_percent(params.get("Tolerance")),
         current_a=current,
         dcr_ohms=dcr,
@@ -336,41 +328,27 @@ def product_to_resistor(product: dict[str, Any]) -> PartMatch | None:
     if not res_raw:
         return None
     try:
-        ohms = parse_resistance_ohms(res_raw.replace("Ω", "").replace("Ohms", "").strip())
+        ohms = parse_resistance_ohms(
+            res_raw.replace("Ω", "").replace("Ohms", "").replace(" ", "")
+        )
     except ValueError:
         return None
     pkg = normalize_package_code(params.get("Package / Case") or params.get("Case Code (Imperial)"))
-    desc = str(product.get("ProductDescription") or product.get("Description") or "")
-    mpn = str(product.get("ManufacturerProductNumber") or product.get("ManufacturerPartNumber") or "")
-    mfr = ""
-    man = product.get("Manufacturer")
-    if isinstance(man, dict):
-        mfr = str(man.get("Name") or "")
-    elif isinstance(man, str):
-        mfr = man
-    stock = product.get("QuantityAvailable")
-    unit_price = None
-    pricing = product.get("UnitPrice")
-    if pricing is not None:
-        try:
-            unit_price = float(pricing)
-        except (TypeError, ValueError):
-            unit_price = None
-    dkpn = str(product.get("DigiKeyPartNumber") or "") or None
+    desc = _description(product)
     composition = (params.get("Composition") or "").lower()
     return PartMatch(
-        mpn=mpn,
-        manufacturer=mfr,
+        mpn=str(product.get("ManufacturerProductNumber") or ""),
+        manufacturer=_manufacturer(product),
         value=ohms,
         kind=PartKind.RESISTOR,
         voltage=_parse_voltage(params.get("Voltage Rating") or params.get("Voltage - Rated")),
         dielectric=params.get("Temperature Coefficient"),
         package=pkg,
-        stock=int(stock) if stock is not None else None,
-        price=unit_price,
+        stock=_stock(product),
+        price=_unit_price(product),
         source="digikey",
-        datasheet_url=product.get("ProductUrl"),
-        distributor_pn=dkpn,
+        datasheet_url=_datasheet_url(product),
+        distributor_pn=_digikey_pn(product),
         power_w=_parse_power_w(params.get("Power (Watts)")),
         tolerance_percent=_parse_tolerance_percent(params.get("Tolerance")),
         tcr_ppm=_parse_tcr_ppm(params.get("Temperature Coefficient")),
@@ -464,7 +442,7 @@ class DigiKeyClient:
             resp = self.session.post(self.SEARCH_URL, json=body, headers=headers, timeout=30)
             resp.raise_for_status()
             data = resp.json()
-        products = data.get("Products") or data.get("products") or []
+        products = data.get("Products") or []
         if self.cache is not None:
             self.cache.set(cache_key, products)
         return products
