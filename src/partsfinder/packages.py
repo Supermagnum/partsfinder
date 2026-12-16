@@ -7,6 +7,7 @@ are returned, ordered by closeness of area to the entered size.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 # Imperial size code -> (length_mm, width_mm). Areas are derived from these.
@@ -120,20 +121,38 @@ DIODE_CASE_CODES: tuple[str, ...] = (
     "SMC",
 )
 
+# JEDEC outlines that distributors list instead of (or next to) the case code.
+DIODE_CASE_ALIASES: dict[str, str] = {
+    "DO-214AC": "SMA",
+    "DO-214AA": "SMB",
+    "DO-214AB": "SMC",
+}
+
 
 def normalize_diode_package(raw: str | None) -> str | None:
-    """Normalize diode package strings like 'SMA(DO-214AC)' or 'sod-123'."""
+    """Normalize diode package strings like 'SMA(DO-214AC)', 'sod-123', or
+    DigiKey's 'DO-214AC, SMA' / 'SC-76, SOD-323' / 'DO-214AA (SMBJ)'.
+
+    Comma and parenthesis separated names are tried in order; the first one
+    that is a diode case code, a JEDEC alias, or an EIA chip code wins.
+    """
     if not raw:
         return None
-    text = raw.strip().upper().replace(" ", "")
-    if "(" in text:
-        text = text.split("(", 1)[0].strip()
-    for code in DIODE_CASE_CODES:
-        compact = code.replace(" ", "")
-        if text == compact or text.startswith(compact):
-            return code
-    # Fall back to EIA chip codes when present (0402 diode, …).
-    return normalize_package_code(raw)
+    for token in re.split(r"[,()]", raw.upper()):
+        text = token.strip().replace(" ", "")
+        if not text:
+            continue
+        for code in DIODE_CASE_CODES:
+            if text.startswith(code):
+                return code
+        for alias, code in DIODE_CASE_ALIASES.items():
+            if text.startswith(alias):
+                return code
+        # EIA chip codes (0402 diode, ...).
+        eia = normalize_package_code(text)
+        if eia:
+            return eia
+    return None
 
 
 def diode_search_packages(package: str) -> list[str]:

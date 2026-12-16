@@ -101,12 +101,16 @@ def _datasheet_url(product: dict[str, Any]) -> str | None:
 
 
 def _parse_voltage(text: str | None) -> float | None:
+    """Volts from '50V', '40 V', '1kV' or '500 mV @ 1 A' (the '@' condition is ignored)."""
     if not text:
         return None
     import re
 
-    m = re.search(r"(\d+(?:\.\d+)?)\s*V", text, re.I)
-    return float(m.group(1)) if m else None
+    m = re.search(r"(\d+(?:\.\d+)?)\s*([mkK]?)[Vv]", text.split("@", 1)[0])
+    if not m:
+        return None
+    scale = {"m": 1e-3, "k": 1e3, "K": 1e3}.get(m.group(2), 1.0)
+    return float(m.group(1)) * scale
 
 
 def _parse_tolerance_percent(text: str | None) -> float | None:
@@ -195,19 +199,19 @@ def product_to_diode(product: dict[str, Any]) -> PartMatch | None:
     blob = " ".join([desc, " ".join(params.values())]).lower()
     if "led" in blob and "diode" not in blob and "rectifier" not in blob:
         return None
-    pkg = normalize_diode_package(
-        params.get("Package / Case") or params.get("Supplier Device Package") or ""
+    pkg = normalize_diode_package(params.get("Package / Case")) or normalize_diode_package(
+        params.get("Supplier Device Package")
     )
     reverse_v = _parse_voltage(
         params.get("Voltage - DC Reverse (Vr) (Max)")
         or params.get("Voltage - Zener (Nom) (Vz)")
         or params.get("Voltage - Rated")
     )
+    # Zeners and TVS diodes have no rectified current rating; leave it unknown.
     forward_i = _parse_current_a(
-        params.get("Current - Average Rectified (Io)") or params.get("Current - Reverse Leakage @ Vr")
+        params.get("Current - Average Rectified (Io)")
+        or params.get("Current - Average Rectified (Io) (per Diode)")
     )
-    if forward_i is None:
-        forward_i = _parse_current_a(params.get("Current - Average Rectified (Io)"))
     forward_v = _parse_voltage(params.get("Voltage - Forward (Vf) (Max) @ If"))
     is_schottky = "schottky" in blob
     is_zener = "zener" in blob

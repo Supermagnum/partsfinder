@@ -1,0 +1,77 @@
+{
+  "Products": [
+    {
+      "ManufacturerProductNumber": "SS14",
+      "Manufacturer": {"Id": 488, "Name": "onsemi"},
+      "Description": {
+        "ProductDescription": "DIODE SCHOTTKY 40V 1A DO214AC",
+        "DetailedDescription": "Diode 40 V 1A Surface Mount DO-214AC (SMA)"
+      },
+      "QuantityAvailable": 130487,
+      "UnitPrice": 0.44,
+      "ProductUrl": "https://www.digikey.com/en/products/detail/onsemi/SS14/965474",
+      "DatasheetUrl": "https://www.onsemi.com/pdf/datasheet/ss19-d.pdf",
+      "ProductVariations": [
+        {"DigiKeyProductNumber": "SS14TR-ND", "PackageType": {"Id": 1, "Name": "Tape & Reel (TR)"}, "MinimumOrderQuantity": 7500},
+        {"DigiKeyProductNumber": "SS14CT-ND", "PackageType": {"Id": 2, "Name": "Cut Tape (CT)"}, "MinimumOrderQuantity": 1}
+      ],
+      "Parameters": [
+        {"ParameterId": 570, "ParameterText": "Technology", "ParameterType": "String", "ValueId": "400378", "ValueText": "Schottky"},
+        {"ParameterId": 2071, "ParameterText": "Voltage - DC Reverse (Vr) (Max)", "ParameterType": "UnitOfMeasure", "ValueId": "40 V", "ValueText": "40 V"},
+        {"ParameterId": 914, "ParameterText": "Current - Average Rectified (Io)", "ParameterType": "String", "ValueId": "119750", "ValueText": "1A"},
+        {"ParameterId": 2261, "ParameterText": "Voltage - Forward (Vf) (Max) @ If", "ParameterType": "CoupledUnitOfMeasure", "ValueId": "500 mV @ 1 A", "ValueText": "500 mV @ 1 A"},
+        {"ParameterId": 2269, "ParameterText": "Current - Reverse Leakage @ Vr", "ParameterType": "CoupledUnitOfMeasure", "ValueId": "200 µA @ 40 V", "ValueText": "200 µA @ 40 V"},
+        {"ParameterId": 16, "ParameterText": "Package / Case", "ParameterType": "String", "ValueId": "340120", "ValueText": "DO-214AC, SMA"},
+        {"ParameterId": 1291, "ParameterText": "Supplier Device Package", "ParameterType": "String", "ValueId": "340117", "ValueText": "DO-214AC (SMA)"}
+      ]
+    },
+    {
+      "ManufacturerProductNumber": "BZX384-C5V1,115",
+      "Manufacturer": {"Id": 1727, "Name": "Nexperia USA Inc."},
+      "Description": {
+        "ProductDescription": "DIODE ZENER 5.1V 300MW SOD323",
+        "DetailedDescription": "Zener Diode 5.1 V 300 mW ±5% Surface Mount SOD-323"
+      },
+      "QuantityAvailable": null,
+      "UnitPrice": 0.19,
+      "ProductUrl": "https://www.digikey.com/en/products/detail/nexperia-usa-inc/BZX384-C5V1-115/1155768",
+      "DatasheetUrl": "https://assets.nexperia.com/documents/data-sheet/BZX384_SER.pdf",
+      "ProductVariations": [
+        {"DigiKeyProductNumber": "1727-BZX384-C5V1,115TR-ND", "PackageType": {"Id": 1, "Name": "Tape & Reel (TR)"}, "MinimumOrderQuantity": 3000},
+        {"DigiKeyProductNumber": "1727-BZX384-C5V1,115CT-ND", "PackageType": {"Id": 2, "Name": "Cut Tape (CT)"}, "MinimumOrderQuantity": 1}
+      ],
+      "Parameters": [
+        {"ParameterId": 920, "ParameterText": "Voltage - Zener (Nom) (Vz)", "ParameterType": "UnitOfMeasure", "ValueId": "5.1 V", "ValueText": "5.1 V"},
+        {"ParameterId": 2269, "ParameterText": "Current - Reverse Leakage @ Vr", "ParameterType": "CoupledUnitOfMeasure", "ValueId": "2 µA @ 2 V", "ValueText": "2 µA @ 2 V"},
+        {"ParameterId": 2261, "ParameterText": "Voltage - Forward (Vf) (Max) @ If", "ParameterType": "CoupledUnitOfMeasure", "ValueId": "1.1 V @ 100 mA", "ValueText": "1.1 V @ 100 mA"},
+        {"ParameterId": 16, "ParameterText": "Package / Case", "ParameterType": "String", "ValueId": "400241", "ValueText": "SC-76, SOD-323"},
+        {"ParameterId": 1291, "ParameterText": "Supplier Device Package", "ParameterType": "String", "ValueId": "404849", "ValueText": "SOD-323"}
+      ]
+    },
+    {
+      "ManufacturerProductNumber": "MBRS340T3G",
+      "Manufacturer": {"Id": 488, "Name": "onsemi"},
+      "Description": {
+        "ProductDescription": "DIODE SCHOTTKY 40V 3A SMC",
+        "DetailedDescription": "Diode 40 V 3A Surface Mount SMC"
+      },
+      "QuantityAvailable": 182039,
+      "UnitPrice": 1.02,
+      "ProductUrl": "https://www.digikey.com/en/products/detail/onsemi/MBRS340T3G/918645",
+      "DatasheetUrl": "https://www.onsemi.com/pdf/datasheet/mbrs340t3-d.pdf",
+      "ProductVariations": [
+        {"DigiKeyProductNumber": "MBRS340T3GOSTR-ND", "PackageType": {"Id": 1, "Name": "Tape & Reel (TR)"}, "MinimumOrderQuantity": 2500},
+        {"DigiKeyProductNumber": "MBRS340T3GOSCT-ND", "PackageType": {"Id": 2, "Name": "Cut Tape (CT)"}, "MinimumOrderQuantity": 1}
+      ],
+      "Parameters": [
+        {"ParameterId": 570, "ParameterText": "Technology", "ParameterType": "String", "ValueId": "400378", "ValueText": "Schottky"},
+        {"ParameterId": 2071, "ParameterText": "Voltage - DC Reverse (Vr) (Max)", "ParameterType": "UnitOfMeasure", "ValueId": "40 V", "ValueText": "40 V"},
+        {"ParameterId": 914, "ParameterText": "Current - Average Rectified (Io)", "ParameterType": "String", "ValueId": "201594", "ValueText": "3A"},
+        {"ParameterId": 2261, "ParameterText": "Voltage - Forward (Vf) (Max) @ If", "ParameterType": "CoupledUnitOfMeasure", "ValueId": "500 mV @ 3 A", "ValueText": "500 mV @ 3 A"},
+        {"ParameterId": 2269, "ParameterText": "Current - Reverse Leakage @ Vr", "ParameterType": "CoupledUnitOfMeasure", "ValueId": "2 mA @ 40 V", "ValueText": "2 mA @ 40 V"},
+        {"ParameterId": 16, "ParameterText": "Package / Case", "ParameterType": "String", "ValueId": "340112", "ValueText": "DO-214AB, SMC"},
+        {"ParameterId": 1291, "ParameterText": "Supplier Device Package", "ParameterType": "String", "ValueId": "404165", "ValueText": "SMC"}
+      ]
+    }
+  ]
+}
